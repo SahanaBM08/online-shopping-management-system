@@ -1,0 +1,48 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Categories - Admin{% endblock %}
+{% block content %}
+<h3 class="mb-3">Categories</h3>
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body">
+        <form method="post" action="{{ url_for('admin.category_add') }}" class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="category_name" class="form-control" placeholder="Category name" required>
+            </div>
+            <div class="col-md-5">
+                <input type="text" name="description" class="form-control" placeholder="Description">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100" type="submit">Add Category</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Products</th><th>Actions</th></tr></thead>
+            <tbody>
+            {% for c in categories %}
+            <tr>
+                <td>{{ c.category_id }}</td>
+                <td>
+                    <form method="post" action="{{ url_for('admin.category_edit') }}" class="d-flex gap-1">
+                        <input type="hidden" name="category_id" value="{{ c.category_id }}">
+                        <input type="text" name="category_name" value="{{ c.category_name }}" class="form-control form-control-sm">
+                </td>
+                <td><input type="text" name="description" value="{{ c.description or '' }}" class="form-control form-control-sm"></td>
+                <td>{{ c.product_count }}</td>
+                <td>
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin.category_delete', category_id=c.category_id) }}" class="d-inline" onsubmit="return confirm('Delete category?');">
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

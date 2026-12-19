@@ -1,0 +1,39 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Customer - Admin{% endblock %}
+{% block content %}
+<h3 class="mb-3">{{ customer.full_name }}</h3>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <p><strong>Email:</strong> {{ customer.email }}</p>
+                <p><strong>Phone:</strong> {{ customer.phone }}</p>
+                <p><strong>Registered:</strong> {{ customer.created_at }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Order History</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>ID</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td>#{{ o.order_id }}</td>
+                        <td>{{ o.order_date }}</td>
+                        <td>Rs. {{ '%.2f'|format(o.total_amount) }}</td>
+                        <td><span class="badge-status status-{{ o.order_status }}">{{ o.order_status }}</span></td>
+                        <td><a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-muted">No orders</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

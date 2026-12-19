@@ -1,0 +1,345 @@
+"""
+ShopSphere - Database setup script.
+
+What it does:
+1. Connects to MySQL server using values from .env (or defaults).
+2. Creates the database if it does not exist.
+3. Creates tables, indexes, views, stored procedure and trigger.
+4. Inserts sample data only when the database is still empty.
+5. Creates an admin account and demo customer account with hashed passwords.
+
+Safe to run again: existing data is not deleted or duplicated.
+"""
+
+import os
+import mysql.connector
+from mysql.connector import Error
+from dotenv import load_dotenv
+from werkzeug.security import generate_password_hash
+
+load_dotenv()
+
+DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
+DB_PORT = int(os.environ.get('DB_PORT', 3306))
+DB_USER = os.environ.get('DB_USER', 'root')
+DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
+DB_NAME = os.environ.get('DB_NAME', 'shopsphere_db')
+
+
+def get_server_connection():
+    """Connect to MySQL server (without selecting a database)."""
+    return mysql.connector.connect(
+        host=DB_HOST,
+        port=DB_PORT,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        autocommit=True
+    )
+
+
+def get_db_connection():
+    """Connect to the ShopSphere database."""
+    return mysql.connector.connect(
+        host=DB_HOST,
+        port=DB_PORT,
+        user=DB_USER,
+        password=DB_PASSWORD,
+        database=DB_NAME
+    )
+
+
+def run_statement(cursor, statement, label=''):
+    """Run a single SQL statement and show errors clearly."""
+    stmt = statement.strip()
+    if not stmt:
+        return
+    try:
+        cursor.execute(stmt)
+        # consume any result set
+        try:
+            cursor.fetchall()
+        except Exception:
+            pass
+    except Error as e:
+        # Ignore "already exists" style errors to keep script re-runnable.
+        msg = str(e).lower()
+        if 'already exists' in msg or 'duplicate' in msg:
+            return
+        print(f"[WARN] {label}: {e}")
+
+
+def execute_sql_script(cursor, filepath, delimiter=';'):
+    """Execute a .sql file. Handles DELIMITER changes for procedures/triggers."""
+    with open(filepath, 'r', encoding='utf-8') as f:
+        content = f.read()
+
+    # Remove BOM if present
+    content = content.lstrip('\ufeff')
+
+    statements = []
+    current = []
+    current_delimiter = ';'
+    lines = content.splitlines()
+
+    for line in lines:
+        stripped = line.strip()
+        # Handle DELIMITER command
+        if stripped.upper().startswith('DELIMITER '):
+            # flush current buffer with old delimiter
+            if current:
+                statements.append(('\n'.join(current), current_delimiter))
+                current = []
+            current_delimiter = stripped.split()[1]
+            continue
+        current.append(line)
+        # Check if the buffer ends with the current delimiter
+        joined = '\n'.join(current)
+        if current_delimiter == ';':
+            # split on semicolons at end of line
+            if stripped.endswith(';'):
+                # remove trailing delimiter
+                stmt = joined.strip()
+                if stmt.endswith(';'):
+                    stmt = stmt[:-1]
+                statements.append((stmt, ';'))
+                current = []
+        else:
+            # custom delimiter (e.g. //)
+            if stripped.endswith(current_delimiter):
+                stmt = joined.strip()
+                if stmt.endswith(current_delimiter):
+                    stmt = stmt[:-len(current_delimiter)]
+                statements.append((stmt, current_delimiter))
+                current = []
+
+    # leftover
+    if current:
+        leftover = '\n'.join(current).strip()
+        if leftover:
+            statements.append((leftover, current_delimiter))
+
+    for stmt, _ in statements:
+        s = stmt.strip()
+        if not s:
+            continue
+        # skip pure comments
+        lines2 = [l for l in s.splitlines() if l.strip() and not l.strip().startswith('--')]
+        if not lines2:
+            continue
+        # skip CREATE DATABASE / USE when running inside selected DB context as needed
+        run_statement(cursor, s, label=os.path.basename(filepath))
+
+
+def create_database():
+    conn = get_server_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute(
+            f"CREATE DATABASE IF NOT EXISTS `{DB_NAME}` "
+            "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+        )
+        print(f"[OK] Database '{DB_NAME}' is ready.")
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def table_exists(cursor, table_name):
+    cursor.execute(
+        "SELECT COUNT(*) FROM information_schema.tables "
+        "WHERE table_schema = %s AND table_name = %s",
+        (DB_NAME, table_name)
+    )
+    row = cursor.fetchone()
+    return row[0] > 0
+
+
+def user_count(cursor):
+    cursor.execute("SELECT COUNT(*) FROM users")
+    return cursor.fetchone()[0]
+
+
+def seed_data(cursor, conn):
+    """Insert sample data. Only runs when there are no users."""
+    if user_count(cursor) > 0:
+        print("[OK] Sample data already exists. Skipping seed.")
+        return
+
+    print("[..] Inserting sample data...")
+
+    # Users - hashes generated here so the script is self-contained.
+    admin_hash = generate_password_hash('Admin@123')
+    customer_hash = generate_password_hash('Customer@123')
+
+    users = [
+        (1, 'ShopSphere Admin', 'admin@shopsphere.com', '9000000001', admin_hash, 'admin'),
+        (2, 'Rahul Sharma', 'customer@shopsphere.com', '9876543210', customer_hash, 'customer'),
+        (3, 'Priya Verma', 'priya@shopsphere.com', '9876543211', customer_hash, 'customer'),
+        (4, 'Amit Patel', 'amit@shopsphere.com', '9876543212', customer_hash, 'customer'),
+        (5, 'Sneha Reddy', 'sneha@shopsphere.com', '9876543213', customer_hash, 'customer'),
+        (6, 'Karan Singh', 'karan@shopsphere.com', '9876543214', customer_hash, 'customer'),
+    ]
+    cursor.executemany(
+        "INSERT INTO users (user_id, full_name, email, phone, password_hash, role) "
+        "VALUES (%s,%s,%s,%s,%s,%s)", users
+    )
+
+    categories = [
+        (1, 'Electronics', 'Smartphones, laptops, accessories and gadgets'),
+        (2, 'Fashion', 'Clothing, footwear and accessories'),
+        (3, 'Home and Kitchen', 'Home appliances, cookware and decor'),
+        (4, 'Books and Stationery', 'Books, notebooks and office supplies'),
+        (5, 'Sports and Fitness', 'Sports equipment and fitness gear'),
+        (6, 'Accessories', 'Bags, watches, jewellery and more'),
+    ]
+    cursor.executemany(
+        "INSERT INTO categories (category_id, category_name, description) VALUES (%s,%s,%s)",
+        categories
+    )
+
+    products = [
+        (1,1,'Wireless Bluetooth Headphones','Premium over-ear headphones with noise cancellation and 30hr battery.',3999.00,2799.00,24,'/static/images/products/cat1.jpg',1,1),
+        (2,1,'Smartphone 6.5 inch','Android smartphone with 128GB storage and 48MP camera.',18999.00,15999.00,14,'/static/images/products/cat1.jpg',1,1),
+        (3,1,'Laptop 15.6 inch','Intel i5, 8GB RAM, 512GB SSD, Windows 11.',54999.00,47999.00,8,'/static/images/products/cat1.jpg',1,1),
+        (4,1,'Smart Watch Pro','Fitness tracking, heart rate monitor, waterproof.',4999.00,3499.00,20,'/static/images/products/cat1.jpg',0,1),
+        (5,1,'Wireless Mouse','Ergonomic wireless mouse with USB receiver.',999.00,699.00,39,'/static/images/products/cat1.jpg',0,1),
+        (6,1,'USB-C Fast Charger','25W fast charging adapter with cable.',1299.00,899.00,2,'/static/images/products/cat1.jpg',0,1),
+        (7,2,'Men Cotton T-Shirt','Comfortable 100% cotton t-shirt.',799.00,499.00,49,'/static/images/products/cat2.jpg',1,1),
+        (8,2,'Women Denim Jeans','Slim fit stretchable denim jeans.',2499.00,1799.00,29,'/static/images/products/cat2.jpg',0,1),
+        (9,2,'Running Shoes','Lightweight running shoes with cushioned sole.',3499.00,2599.00,11,'/static/images/products/cat2.jpg',1,1),
+        (10,2,'Formal Shirt','Classic formal shirt for office wear.',1999.00,1399.00,25,'/static/images/products/cat2.jpg',0,1),
+        (11,2,'Winter Jacket','Warm padded winter jacket.',4999.00,3799.00,1,'/static/images/products/cat2.jpg',0,1),
+        (12,2,'Sports Cap','Adjustable sports cap.',599.00,399.00,60,'/static/images/products/cat2.jpg',0,1),
+        (13,3,'Non-Stick Cookware Set','5-piece non-stick cookware set.',3999.00,2999.00,18,'/static/images/products/cat3.jpg',1,1),
+        (14,3,'Electric Kettle','1.5L stainless steel electric kettle.',1499.00,1099.00,22,'/static/images/products/cat3.jpg',0,1),
+        (15,3,'Bed Sheet Set','Cotton double bed sheet with 2 pillow covers.',1999.00,1499.00,16,'/static/images/products/cat3.jpg',0,1),
+        (16,3,'Wall Clock','Modern wooden wall clock 12 inch.',1299.00,899.00,10,'/static/images/products/cat3.jpg',0,1),
+        (17,3,'LED Table Lamp','Adjustable LED desk lamp with touch control.',1799.00,1299.00,5,'/static/images/products/cat3.jpg',0,1),
+        (18,3,'Vacuum Cleaner','Compact handheld vacuum cleaner.',5999.00,4499.00,3,'/static/images/products/cat3.jpg',0,1),
+        (19,4,'Programming in Python','Beginner to advanced Python programming book.',699.00,549.00,35,'/static/images/products/cat4.jpg',1,1),
+        (20,4,'Data Structures Book','Comprehensive data structures and algorithms.',799.00,649.00,27,'/static/images/products/cat4.jpg',0,1),
+        (21,4,'Notebook Pack','Pack of 5 ruled notebooks 200 pages.',499.00,349.00,45,'/static/images/products/cat4.jpg',0,1),
+        (22,4,'Pen Set','Premium ballpoint pen set of 10.',299.00,199.00,80,'/static/images/products/cat4.jpg',0,1),
+        (23,4,'Desk Organizer','Wooden desk organizer with compartments.',899.00,699.00,14,'/static/images/products/cat4.jpg',0,1),
+        (24,4,'Scientific Calculator','Advanced scientific calculator.',1199.00,949.00,20,'/static/images/products/cat4.jpg',0,1),
+        (25,5,'Yoga Mat','Non-slip yoga mat 6mm thick.',1299.00,899.00,25,'/static/images/products/cat5.jpg',1,1),
+        (26,5,'Dumbbell Set','Adjustable dumbbell set 10kg.',2499.00,1899.00,10,'/static/images/products/cat5.jpg',0,1),
+        (27,5,'Cricket Bat','Kashmir willow cricket bat.',2999.00,2299.00,7,'/static/images/products/cat5.jpg',0,1),
+        (28,5,'Football','Size 5 professional football.',1499.00,1099.00,15,'/static/images/products/cat5.jpg',0,1),
+        (29,5,'Skipping Rope','Speed skipping rope with counter.',499.00,349.00,30,'/static/images/products/cat5.jpg',0,1),
+        (30,5,'Resistance Bands','Set of 5 resistance bands.',999.00,699.00,2,'/static/images/products/cat5.jpg',0,1),
+        (31,6,'Leather Wallet','Genuine leather bifold wallet.',1499.00,999.00,19,'/static/images/products/cat6.jpg',1,1),
+        (32,6,'Analog Watch','Classic analog wrist watch.',2999.00,2199.00,12,'/static/images/products/cat6.jpg',0,1),
+        (33,6,'Sunglasses','UV protected polarized sunglasses.',1999.00,1399.00,18,'/static/images/products/cat6.jpg',0,1),
+        (34,6,'Backpack','30L travel backpack with laptop compartment.',2499.00,1799.00,14,'/static/images/products/cat6.jpg',0,1),
+        (35,6,'Belt','Reversible leather belt.',999.00,699.00,25,'/static/images/products/cat6.jpg',0,1),
+        (36,6,'Earrings Set','Fashion jewellery earrings set.',799.00,499.00,30,'/static/images/products/cat6.jpg',0,1),
+    ]
+    cursor.executemany(
+        "INSERT INTO products (product_id, category_id, product_name, description, original_price, "
+        "selling_price, stock_quantity, image_path, is_featured, is_active) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)", products
+    )
+
+    addresses = [
+        (1,2,'12 MG Road','Bengaluru','Karnataka','560001','9876543210',1),
+        (2,3,'45 Park Street','Kolkata','West Bengal','700016','9876543211',1),
+        (3,4,'78 SG Highway','Ahmedabad','Gujarat','380015','9876543212',1),
+    ]
+    cursor.executemany(
+        "INSERT INTO addresses (address_id, user_id, address_line, city, state, pin_code, phone, is_default) "
+        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s)", addresses
+    )
+
+    orders = [
+        (1,2,'2026-11-01 10:30:00',3498.00,49.00,3547.00,'Delivered','12 MG Road, Bengaluru, Karnataka - 560001','9876543210'),
+        (2,2,'2026-11-05 14:15:00',15999.00,0.00,15999.00,'Shipped','12 MG Road, Bengaluru, Karnataka - 560001','9876543210'),
+        (3,3,'2026-11-08 09:00:00',2599.00,49.00,2648.00,'Confirmed','45 Park Street, Kolkata, West Bengal - 700016','9876543211'),
+        (4,4,'2026-11-10 16:45:00',499.00,49.00,548.00,'Pending','78 SG Highway, Ahmedabad, Gujarat - 380015','9876543212'),
+        (5,5,'2026-11-12 11:20:00',1799.00,49.00,1848.00,'Delivered','Hyderabad, Telangana - 500001','9876543213'),
+        (6,6,'2026-11-15 13:00:00',999.00,49.00,1048.00,'Cancelled','Jaipur, Rajasthan - 302001','9876543214'),
+        (7,3,'2026-11-18 10:10:00',649.00,49.00,698.00,'Delivered','45 Park Street, Kolkata, West Bengal - 700016','9876543211'),
+        (8,4,'2026-11-20 15:30:00',3799.00,0.00,3799.00,'Confirmed','78 SG Highway, Ahmedabad, Gujarat - 380015','9876543212'),
+        (9,2,'2026-11-22 12:00:00',699.00,49.00,748.00,'Pending','12 MG Road, Bengaluru, Karnataka - 560001','9876543210'),
+        (10,5,'2026-11-25 17:45:00',4499.00,0.00,4499.00,'Shipped','Hyderabad, Telangana - 500001','9876543213'),
+    ]
+    cursor.executemany(
+        "INSERT INTO orders (order_id, user_id, order_date, subtotal, delivery_charge, total_amount, "
+        "order_status, delivery_address, delivery_phone) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)", orders
+    )
+
+    order_items = [
+        (1,1,1,1,2799.00),(2,1,5,1,699.00),
+        (3,2,2,1,15999.00),(4,3,9,1,2599.00),
+        (5,4,7,1,499.00),(6,5,8,1,1799.00),
+        (7,6,31,1,999.00),(8,7,20,1,649.00),
+        (9,8,11,1,3799.00),(10,9,6,1,699.00),
+        (11,10,18,1,4499.00),
+    ]
+    cursor.executemany(
+        "INSERT INTO order_items (order_item_id, order_id, product_id, quantity, unit_price) "
+        "VALUES (%s,%s,%s,%s,%s)", order_items
+    )
+
+    payments = [
+        (1,1,'Cash on Delivery',3547.00,'Paid','2026-11-01 10:30:00'),
+        (2,2,'Simulated UPI Payment',15999.00,'Paid','2026-11-05 14:15:00'),
+        (3,3,'Cash on Delivery',2648.00,'Paid','2026-11-08 09:00:00'),
+        (4,4,'Simulated Card Payment',548.00,'Pending','2026-11-10 16:45:00'),
+        (5,5,'Cash on Delivery',1848.00,'Paid','2026-11-12 11:20:00'),
+        (6,6,'Simulated UPI Payment',1048.00,'Cancelled','2026-11-15 13:00:00'),
+        (7,7,'Cash on Delivery',698.00,'Paid','2026-11-18 10:10:00'),
+        (8,8,'Simulated Card Payment',3799.00,'Paid','2026-11-20 15:30:00'),
+        (9,9,'Cash on Delivery',748.00,'Pending','2026-11-22 12:00:00'),
+        (10,10,'Simulated UPI Payment',4499.00,'Paid','2026-11-25 17:45:00'),
+    ]
+    cursor.executemany(
+        "INSERT INTO payments (payment_id, order_id, payment_method, amount, payment_status, payment_date) "
+        "VALUES (%s,%s,%s,%s,%s,%s)", payments
+    )
+
+    conn.commit()
+    print("[OK] Sample data inserted.")
+
+
+def main():
+    print("=== ShopSphere Database Setup ===")
+    print(f"Host: {DB_HOST}:{DB_PORT}  User: {DB_USER}  DB: {DB_NAME}")
+
+    # 1. Create database
+    create_database()
+
+    # 2. Connect to database and create schema
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        schema_path = os.path.join(os.path.dirname(__file__), 'database', 'schema.sql')
+        print("[..] Creating tables, views, procedure and trigger...")
+        execute_sql_script(cursor, schema_path)
+        conn.commit()
+        print("[OK] Schema is ready.")
+
+        # 3. Seed data
+        seed_data(cursor, conn)
+
+        # Show summary
+        cursor.execute("SELECT COUNT(*) FROM users")
+        users_n = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM products")
+        products_n = cursor.fetchone()[0]
+        cursor.execute("SELECT COUNT(*) FROM orders")
+        orders_n = cursor.fetchone()[0]
+        print(f"[OK] Users: {users_n}, Products: {products_n}, Orders: {orders_n}")
+        print("")
+        print("Demo accounts:")
+        print("  Admin:    admin@shopsphere.com / Admin@123")
+        print("  Customer: customer@shopsphere.com / Customer@123")
+        print("")
+        print("Setup complete.")
+    finally:
+        cursor.close()
+        conn.close()
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}ShopSphere - Home{% endblock %}
+{% block content %}
+<!-- Hero -->
+<div class="hero mb-4">
+    <div class="row align-items-center">
+        <div class="col-md-7">
+            <h1>Shop Smarter,<br>Live Better</h1>
+            <p class="lead">Discover thousands of products at unbeatable prices. Fast delivery, easy returns.</p>
+            <a href="{{ url_for('customer.products') }}" class="btn btn-light btn-lg">Shop Now</a>
+        </div>
+        <div class="col-md-5 text-center d-none d-md-block">
+            <i class="bi bi-bag-heart" style="font-size:140px; opacity:.3;"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Service highlights -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="kpi-card text-center"><i class="bi bi-shield-check text-primary fs-3"></i><h6 class="mt-2">Secure Shopping</h6><small class="text-muted">Your data is safe with us</small></div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card text-center"><i class="bi bi-truck text-primary fs-3"></i><h6 class="mt-2">Fast Delivery</h6><small class="text-muted">Quick delivery to your door</small></div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card text-center"><i class="bi bi-arrow-return-left text-primary fs-3"></i><h6 class="mt-2">Easy Returns</h6><small class="text-muted">Hassle-free returns</small></div>
+    </div>
+</div>
+
+<!-- Categories -->
+<h4 class="mb-3">Shop by Category</h4>
+<div class="row g-3 mb-4">
+    {% for c in categories %}
+    <div class="col-6 col-md-2">
+        <a href="{{ url_for('customer.products', category=c.category_id) }}" class="text-decoration-none">
+            <div class="kpi-card text-center">
+                <i class="bi bi-grid text-primary fs-4"></i>
+                <div class="small mt-1 fw-semibold">{{ c.category_name }}</div>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Featured -->
+<h4 class="mb-3">Featured Products</h4>
+<div class="row g-3 mb-4">
+    {% for p in featured %}
+    {% include 'customer/_product_card.html' %}
+    {% else %}
+    <div class="empty-state"><p>No featured products yet.</p></div>
+    {% endfor %}
+</div>
+
+<!-- Latest -->
+<h4 class="mb-3">Latest Arrivals</h4>
+<div class="row g-3 mb-4">
+    {% for p in latest %}
+    {% include 'customer/_product_card.html' %}
+    {% endfor %}
+</div>
+
+<!-- Best selling -->
+<h4 class="mb-3">Best Selling</h4>
+<div class="row g-3 mb-4">
+    {% for p in best %}
+    {% include 'customer/_product_card.html' %}
+    {% endfor %}
+</div>
+
+<!-- Offers -->
+{% if offers %}
+<h4 class="mb-3">Special Offers</h4>
+<div class="row g-3 mb-4">
+    {% for p in offers %}
+    {% include 'customer/_product_card.html' %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

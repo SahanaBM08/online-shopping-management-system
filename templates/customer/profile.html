@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Profile - ShopSphere{% endblock %}
+{% block content %}
+<h3 class="mb-3">My Profile</h3>
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h5>Personal Information</h5>
+                <form method="post">
+                    <input type="hidden" name="action" value="update_profile">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input type="text" name="phone" class="form-control" value="{{ user.phone or '' }}">
+                    </div>
+                    <button class="btn btn-primary" type="submit">Update Profile</button>
+                </form>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5>Change Password</h5>
+                <form method="post">
+                    <input type="hidden" name="action" value="change_password">
+                    <div class="mb-3">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" name="current_password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" name="new_password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" name="confirm_new_password" class="form-control" required>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Change Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h5>Delivery Addresses</h5>
+                {% for a in addresses %}
+                <div class="border rounded p-2 mb-2">
+                    <div>{{ a.address_line }}, {{ a.city }}, {{ a.state }} - {{ a.pin_code }}</div>
+                    <small class="text-muted">Phone: {{ a.phone }}</small>
+                    {% if a.is_default %}<span class="badge bg-primary">Default</span>{% endif %}
+                    <form method="post" class="mt-1">
+                        <input type="hidden" name="action" value="delete_address">
+                        <input type="hidden" name="address_id" value="{{ a.address_id }}">
+                        <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                    </form>
+                </div>
+                {% else %}
+                <p class="text-muted">No addresses saved.</p>
+                {% endfor %}
+                <hr>
+                <h6>Add Address</h6>
+                <form method="post">
+                    <input type="hidden" name="action" value="save_address">
+                    <div class="mb-2">
+                        <input type="text" name="address_line" class="form-control form-control-sm" placeholder="Address line" required>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col"><input type="text" name="city" class="form-control form-control-sm" placeholder="City" required></div>
+                        <div class="col"><input type="text" name="state" class="form-control form-control-sm" placeholder="State" required></div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col"><input type="text" name="pin_code" class="form-control form-control-sm" placeholder="PIN" required></div>
+                        <div class="col"><input type="text" name="phone" class="form-control form-control-sm" placeholder="Phone"></div>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input type="checkbox" name="is_default" class="form-check-input" id="def">
+                        <label class="form-check-label small" for="def">Set as default</label>
+                    </div>
+                    <button class="btn btn-primary btn-sm" type="submit">Save Address</button>
+                </form>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5>Recent Orders</h5>
+                {% for o in orders %}
+                <div class="d-flex justify-content-between small mb-1">
+                    <span>#{{ o.order_id }} - {{ o.order_status }}</span>
+                    <span>Rs. {{ '%.2f'|format(o.total_amount) }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted small">No orders yet.</p>
+                {% endfor %}
+                <a href="{{ url_for('customer.orders') }}" class="small">View all orders</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

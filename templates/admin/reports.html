@@ -1,0 +1,127 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Reports - Admin{% endblock %}
+{% block content %}
+<h3 class="mb-3">Sales Reports</h3>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+    </div>
+    <div class="col-md-3">
+        <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100" type="submit">Filter</button>
+    </div>
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.reports_export') }}" class="btn btn-outline-success w-100">Export CSV</a>
+    </div>
+</form>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="kpi-card"><div class="label">Total Revenue (non-cancelled)</div><div class="value">Rs. {{ '%.2f'|format(total_revenue) }}</div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="kpi-card"><div class="label">Total Orders (non-cancelled)</div><div class="value">{{ total_orders }}</div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Daily Sales</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                    {% for d in daily %}
+                    <tr><td>{{ d.d }}</td><td>{{ d.orders }}</td><td>Rs. {{ '%.2f'|format(d.revenue) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Monthly Sales</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Month</th><th>Orders</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                    {% for m in monthly %}
+                    <tr><td>{{ m.month_name }}</td><td>{{ m.total_orders }}</td><td>Rs. {{ '%.2f'|format(m.total_revenue) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Category-wise Sales</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Category</th><th>Qty</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                    {% for c in cat_sales %}
+                    <tr><td>{{ c.category_name }}</td><td>{{ c.qty }}</td><td>Rs. {{ '%.2f'|format(c.revenue) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Top Selling Products</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Product</th><th>Sold</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                    {% for t in top %}
+                    <tr><td>{{ t.product_name }}</td><td>{{ t.sold }}</td><td>Rs. {{ '%.2f'|format(t.revenue) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-2">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Order Status Distribution</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Status</th><th>Count</th></tr></thead>
+                    <tbody>
+                    {% for s in status_dist %}
+                    <tr><td>{{ s.order_status }}</td><td>{{ s.c }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Customer Purchase Summary</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Customer</th><th>Orders</th><th>Spent</th></tr></thead>
+                    <tbody>
+                    {% for c in cust_summary %}
+                    <tr><td>{{ c.full_name }}</td><td>{{ c.orders }}</td><td>Rs. {{ '%.2f'|format(c.spent) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

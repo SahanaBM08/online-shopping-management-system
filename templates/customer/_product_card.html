@@ -1,0 +1,44 @@
+<div class="col-6 col-md-3">
+    <div class="product-card">
+        <div class="img-wrap">
+            <img src="{{ p.image_path }}" alt="{{ p.product_name }}" onerror="this.src='/static/images/placeholder.jpg'">
+        </div>
+        <div class="card-body">
+            <div class="product-cat">{{ p.category_name }}</div>
+            <div class="product-name">{{ p.product_name }}</div>
+            <div class="mb-2">
+                <span class="price">Rs. {{ '%.2f'|format(p.selling_price) }}</span>
+                {% if p.original_price and p.original_price > p.selling_price %}
+                <span class="price-old">Rs. {{ '%.2f'|format(p.original_price) }}</span>
+                <span class="discount ms-1">{{ ((1 - p.selling_price/p.original_price)*100)|round|int }}% off</span>
+                {% endif %}
+            </div>
+            <div class="mb-2">
+                {% if p.stock_quantity > 5 %}
+                <span class="badge bg-success stock-badge">In Stock</span>
+                {% elif p.stock_quantity > 0 %}
+                <span class="badge bg-warning text-dark stock-badge">Low Stock ({{ p.stock_quantity }})</span>
+                {% else %}
+                <span class="badge bg-danger stock-badge">Out of Stock</span>
+                {% endif %}
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('customer.product_detail', product_id=p.product_id) }}" class="btn btn-outline-primary btn-sm flex-grow-1">View</a>
+                {% if p.stock_quantity > 0 %}
+                <form method="post" action="{{ url_for('customer.cart_add') }}" class="d-inline">
+                    <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-cart-plus"></i></button>
+                </form>
+                {% endif %}
+                {% if session.get('user_id') %}
+                <form method="post" action="{{ url_for('customer.wishlist_toggle') }}" class="d-inline">
+                    <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-heart"></i></button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>

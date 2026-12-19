@@ -1,0 +1,65 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Order #{{ order.order_id }} - Admin{% endblock %}
+{% block content %}
+<h3 class="mb-3">Order #{{ order.order_id }}</h3>
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <p><strong>Customer:</strong> {{ order.full_name }} ({{ order.email }})</p>
+                <p><strong>Date:</strong> {{ order.order_date }}</p>
+                <p><strong>Status:</strong> <span class="badge-status status-{{ order.order_status }}">{{ order.order_status }}</span></p>
+                <table class="table table-sm">
+                    <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+                    <tbody>
+                    {% for it in items %}
+                    <tr>
+                        <td>{{ it.product_name }}</td>
+                        <td>{{ it.quantity }}</td>
+                        <td>Rs. {{ '%.2f'|format(it.unit_price) }}</td>
+                        <td>Rs. {{ '%.2f'|format(it.quantity * it.unit_price) }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                <div class="text-end">
+                    <div>Subtotal: Rs. {{ '%.2f'|format(order.subtotal) }}</div>
+                    <div>Delivery: Rs. {{ '%.2f'|format(order.delivery_charge) }}</div>
+                    <strong>Grand Total: Rs. {{ '%.2f'|format(order.total_amount) }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h6>Update Status</h6>
+                <form method="post" action="{{ url_for('admin.order_update_status') }}">
+                    <input type="hidden" name="order_id" value="{{ order.order_id }}">
+                    <select name="status" class="form-select mb-2">
+                        {% for s in ['Pending','Confirmed','Shipped','Delivered','Cancelled'] %}
+                        <option value="{{ s }}" {% if order.order_status==s %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-primary w-100" type="submit">Update</button>
+                </form>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h6>Delivery Address</h6>
+                <p class="mb-1">{{ order.delivery_address }}</p>
+                <p class="mb-0">Phone: {{ order.delivery_phone }}</p>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Payment</h6>
+                <p class="mb-1">Method: {{ payment.payment_method }}</p>
+                <p class="mb-1">Status: {{ payment.payment_status }}</p>
+                <p class="mb-0">Amount: Rs. {{ '%.2f'|format(payment.amount) }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

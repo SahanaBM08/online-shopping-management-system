@@ -1,0 +1,33 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Inventory - Admin{% endblock %}
+{% block content %}
+<h3 class="mb-3">Inventory Management</h3>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>Status</th><th>Update</th></tr></thead>
+            <tbody>
+            {% for p in products %}
+            <tr>
+                <td>{{ p.product_name }}</td>
+                <td>{{ p.category_name }}</td>
+                <td>{{ p.stock_quantity }}</td>
+                <td>
+                    {% if p.stock_quantity <= 0 %}<span class="badge bg-danger">Out of Stock</span>
+                    {% elif p.stock_quantity <= 5 %}<span class="badge bg-warning text-dark">Low Stock</span>
+                    {% else %}<span class="badge bg-success">In Stock</span>{% endif %}
+                </td>
+                <td>
+                    <form method="post" action="{{ url_for('admin.inventory_update') }}" class="d-flex gap-1">
+                        <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                        <input type="number" name="stock_quantity" value="{{ p.stock_quantity }}" min="0" class="form-control form-control-sm" style="width:90px;">
+                        <button class="btn btn-sm btn-primary" type="submit">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

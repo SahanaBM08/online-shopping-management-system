@@ -1,0 +1,26 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Customers - Admin{% endblock %}
+{% block content %}
+<h3 class="mb-3">Customers</h3>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th><th>Orders</th><th>Total Spent</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for c in customers %}
+            <tr>
+                <td>{{ c.user_id }}</td>
+                <td>{{ c.full_name }}</td>
+                <td>{{ c.email }}</td>
+                <td>{{ c.phone }}</td>
+                <td>{{ c.created_at }}</td>
+                <td>{{ c.order_count }}</td>
+                <td>Rs. {{ '%.2f'|format(c.total_spent) }}</td>
+                <td><a href="{{ url_for('admin.customer_detail', user_id=c.user_id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.order_id }} - ShopSphere{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h5>Order #{{ order.order_id }}</h5>
+                <p class="text-muted mb-1">Placed on {{ order.order_date }}</p>
+                <span class="badge-status status-{{ order.order_status }}">{{ order.order_status }}</span>
+                <hr>
+                <h6>Items</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
+                    <tbody>
+                    {% for it in items %}
+                    <tr>
+                        <td>{{ it.product_name }}</td>
+                        <td>{{ it.quantity }}</td>
+                        <td>Rs. {{ '%.2f'|format(it.unit_price) }}</td>
+                        <td>Rs. {{ '%.2f'|format(it.quantity * it.unit_price) }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+                <div class="text-end">
+                    <div>Subtotal: Rs. {{ '%.2f'|format(order.subtotal) }}</div>
+                    <div>Delivery: Rs. {{ '%.2f'|format(order.delivery_charge) }}</div>
+                    <strong>Grand Total: Rs. {{ '%.2f'|format(order.total_amount) }}</strong>
+                </div>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Tracking</h6>
+                {% set steps = ['Pending','Confirmed','Shipped','Delivered'] %}
+                {% set current_idx = steps.index(order.order_status) if order.order_status in steps else -1 %}
+                <div class="timeline">
+                    {% for s in steps %}
+                    {% set i = loop.index0 %}
+                    <div class="timeline-step {% if i < current_idx %}done{% elif i == current_idx %}current{% endif %}">
+                        <div class="dot"></div>
+                        <div>
+                            <strong>{{ s }}</strong>
+                            {% if i == current_idx %}<small class="text-muted"> (current)</small>{% endif %}
+                            {% if order.order_status == 'Cancelled' %}<small class="text-danger">Order cancelled</small>{% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if order.order_status == 'Cancelled' %}
+                <div class="alert alert-danger mt-2">This order was cancelled.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h6>Delivery Address</h6>
+                <p class="mb-1">{{ order.delivery_address }}</p>
+                <p class="mb-0">Phone: {{ order.delivery_phone }}</p>
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-body">
+                <h6>Payment</h6>
+                <p class="mb-1">Method: {{ order.payment_method }}</p>
+                <p class="mb-1">Status: {{ order.payment_status }}</p>
+                <p class="mb-0">Amount: Rs. {{ '%.2f'|format(order.amount) }}</p>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('customer.invoice', order_id=order.order_id) }}" class="btn btn-outline-primary btn-sm" target="_blank">Invoice</a>
+            {% if order.order_status in ['Pending','Confirmed'] %}
+            <form method="post" action="{{ url_for('customer.cancel_order') }}" onsubmit="return confirm('Cancel this order?');">
+                <input type="hidden" name="order_id" value="{{ order.order_id }}">
+                <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

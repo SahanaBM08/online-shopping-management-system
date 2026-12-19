@@ -1,0 +1,117 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Dashboard - Admin{% endblock %}
+{% block content %}
+<h3 class="mb-4">Dashboard</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="kpi-card"><div class="label">Total Revenue</div><div class="value">Rs. {{ '%.2f'|format(kpis.revenue) }}</div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card"><div class="label">Total Orders</div><div class="value">{{ kpis.orders }}</div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card"><div class="label">Total Customers</div><div class="value">{{ kpis.customers }}</div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card"><div class="label">Total Products</div><div class="value">{{ kpis.products }}</div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card"><div class="label">Pending Orders</div><div class="value">{{ kpis.pending }}</div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card"><div class="label">Low Stock Products</div><div class="value">{{ kpis.lowstock }}</div></div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Monthly Sales (2026)</h6>
+                <canvas id="monthlyChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Orders by Status</h6>
+                <canvas id="statusChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Top Selling Products</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Product</th><th>Sold</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                    {% for p in top_products %}
+                    <tr><td>{{ p.product_name }}</td><td>{{ p.sold }}</td><td>Rs. {{ '%.2f'|format(p.revenue) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6>Low Stock Alerts</h6>
+                <table class="table table-sm">
+                    <thead><tr><th>Product</th><th>Stock</th></tr></thead>
+                    <tbody>
+                    {% for p in low_list %}
+                    <tr><td>{{ p.product_name }}</td><td><span class="badge bg-danger">{{ p.stock_quantity }}</span></td></tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-muted">No low stock items</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-body">
+        <h6>Recent Orders</h6>
+        <table class="table table-sm">
+            <thead><tr><th>ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for o in recent %}
+            <tr>
+                <td>#{{ o.order_id }}</td>
+                <td>{{ o.full_name }}</td>
+                <td>{{ o.order_date }}</td>
+                <td>Rs. {{ '%.2f'|format(o.total_amount) }}</td>
+                <td><span class="badge-status status-{{ o.order_status }}">{{ o.order_status }}</span></td>
+                <td><a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}" class="btn btn-outline-primary btn-sm">View</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const monthlyLabels = [{% for m in monthly %}"{{ m.month_name }}"{% if not loop.last %},{% endif %}{% endfor %}];
+const monthlyData = [{% for m in monthly %}{{ m.total_revenue }}{% if not loop.last %},{% endif %}{% endfor %}];
+new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: { labels: monthlyLabels, datasets: [{ label: 'Revenue', data: monthlyData, backgroundColor: '#4F46E5' }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+const statusLabels = {{ status_map.keys()|list|tojson }};
+const statusData = {{ status_map.values()|list|tojson }};
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: { labels: statusLabels, datasets: [{ data: statusData, backgroundColor: ['#F59E0B','#3B82F6','#6366F1','#16A34A','#DC2626'] }] },
+    options: { responsive: true }
+});
+</script>
+{% endblock %}
