@@ -7,6 +7,12 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from config import Config
+
+# Ensure the upload folder exists on hosts with a writable (possibly ephemeral) filesystem.
+try:
+    os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
+except OSError:
+    pass
 from db import close_db, query_db
 from flask_wtf.csrf import CSRFProtect
 

@@ -6,14 +6,19 @@ from flask import g, current_app
 def get_db():
     """Return a MySQL connection stored on the Flask request context."""
     if 'db' not in g:
-        g.db = mysql.connector.connect(
-            host=current_app.config['DB_HOST'],
-            port=current_app.config['DB_PORT'],
-            user=current_app.config['DB_USER'],
-            password=current_app.config['DB_PASSWORD'],
-            database=current_app.config['DB_NAME'],
-            autocommit=False
+        cfg = current_app.config
+        connect_kwargs = dict(
+            host=cfg['DB_HOST'],
+            port=cfg['DB_PORT'],
+            user=cfg['DB_USER'],
+            password=cfg['DB_PASSWORD'],
+            database=cfg['DB_NAME'],
+            autocommit=False,
+            connection_timeout=15,
         )
+        if cfg.get('DB_SSL'):
+            connect_kwargs['ssl_disabled'] = False
+        g.db = mysql.connector.connect(**connect_kwargs)
     return g.db
 
 
