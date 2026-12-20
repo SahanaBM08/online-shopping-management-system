@@ -12,6 +12,7 @@ Safe to run again: existing data is not deleted or duplicated.
 """
 
 import os
+import urllib.parse
 import mysql.connector
 from mysql.connector import Error
 from dotenv import load_dotenv
@@ -19,11 +20,33 @@ from werkzeug.security import generate_password_hash
 
 load_dotenv()
 
-DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
-DB_PORT = int(os.environ.get('DB_PORT', 3306))
-DB_USER = os.environ.get('DB_USER', 'root')
-DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
-DB_NAME = os.environ.get('DB_NAME', 'shopsphere_db')
+
+def _parse_database_url(url):
+    result = {}
+    if not url:
+        return result
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.startswith('mysql'):
+        result['DB_HOST'] = parsed.hostname or '127.0.0.1'
+        result['DB_PORT'] = parsed.port or 3306
+        result['DB_USER'] = urllib.parse.unquote(parsed.username or 'root')
+        result['DB_PASSWORD'] = urllib.parse.unquote(parsed.password or '')
+        result['DB_NAME'] = (parsed.path or '/shopsphere_db').lstrip('/') or 'shopsphere_db'
+    return result
+
+
+_db_from_url = _parse_database_url(os.environ.get('DATABASE_URL'))
+
+DB_HOST = os.environ.get('DB_HOST', _db_from_url.get('DB_HOST', '127.0.0.1'))
+DB_PORT = int(os.environ.get('DB_PORT', _db_from_url.get('DB_PORT', 3306)))
+DB_USER = os.environ.get('DB_USER', _db_from_url.get('DB_USER', 'root'))
+DB_PASSWORD = os.environ.get('DB_PASSWORD', _db_from_url.get('DB_PASSWORD', ''))
+DB_NAME = os.environ.get('DB_NAME', _db_from_url.get('DB_NAME', 'shopsphere_db'))
+DB_SSL = os.environ.get('DB_SSL', 'false').lower() in ('1', 'true', 'yes')
+
+
+def _ssl_kwargs():
+    return {'ssl_disabled': False} if DB_SSL else {}
 
 
 def get_server_connection():
@@ -33,7 +56,8 @@ def get_server_connection():
         port=DB_PORT,
         user=DB_USER,
         password=DB_PASSWORD,
-        autocommit=True
+        autocommit=True,
+        **_ssl_kwargs()
     )
 
 
@@ -44,7 +68,8 @@ def get_db_connection():
         port=DB_PORT,
         user=DB_USER,
         password=DB_PASSWORD,
-        database=DB_NAME
+        database=DB_NAME,
+        **_ssl_kwargs()
     )
 
 
@@ -136,7 +161,11 @@ def execute_sql_script(cursor, filepath, delimiter=';'):
 
 
 def create_database():
-    conn = get_server_connection()
+    try:
+        conn = get_server_connection()
+    except Error as e:
+        print(f"[WARN] Could not connect to server: {e}")
+        return
     cursor = conn.cursor()
     try:
         cursor.execute(
@@ -144,6 +173,9 @@ def create_database():
             "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
         )
         print(f"[OK] Database '{DB_NAME}' is ready.")
+    except Error as e:
+        # Hosted providers often pre-create the database and deny CREATE.
+        print(f"[WARN] Create database skipped: {e}")
     finally:
         cursor.close()
         conn.close()
