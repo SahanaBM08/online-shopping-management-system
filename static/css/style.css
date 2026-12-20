@@ -2654,13 +2654,13 @@ html[data-theme="dark"] {
 
 @keyframes jiggle {
   0%   { transform: scale(1) rotate(0deg); }
-  20%  { transform: scale(1.18) rotate(-6deg); }
-  40%  { transform: scale(0.92) rotate(5deg); }
-  60%  { transform: scale(1.08) rotate(-3deg); }
-  80%  { transform: scale(0.98) rotate(1.5deg); }
+  20%  { transform: scale(1.06) rotate(-2.5deg); }
+  40%  { transform: scale(0.97) rotate(2deg); }
+  60%  { transform: scale(1.03) rotate(-1.2deg); }
+  80%  { transform: scale(0.99) rotate(0.6deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
-.jiggle { animation: jiggle 520ms var(--spring-bounce); }
+.jiggle { animation: jiggle 420ms var(--spring-soft); }
 
 @keyframes jiggle-soft {
   0%   { transform: scale(1); }
