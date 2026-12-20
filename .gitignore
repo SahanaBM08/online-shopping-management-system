@@ -6,6 +6,7 @@ static/uploads/*
 !static/uploads/.gitkeep
 static/images/products/*
 !static/images/products/*.jpg
+!static/images/products/*.webp
 static/images/products/placeholder.jpg
 database/*.db
 .DS_Store

@@ -1,7 +1,10 @@
 <div class="col">
     <article class="product-card">
         <a class="product-media" href="{{ url_for('customer.product_detail', product_id=p.product_id) }}" aria-label="View {{ p.product_name }}">
-            <img src="{{ p.image_path or '/static/images/placeholder.jpg' }}" alt="{{ p.product_name }}" loading="lazy" onerror="this.onerror=null;this.src='/static/images/placeholder.jpg'">
+            <picture>
+                <source srcset="{{ (p.image_path or '/static/images/placeholder.jpg').rsplit('.', 1)[0] + '.webp' }}" type="image/webp">
+                <img src="{{ p.image_path or '/static/images/placeholder.jpg' }}" alt="{{ p.product_name }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/static/images/placeholder.jpg'">
+            </picture>
             {% if p.original_price and p.original_price > p.selling_price %}
             <span class="badge-discount">{{ ((1 - p.selling_price / p.original_price) * 100)|round|int }}% off</span>
             {% endif %}
