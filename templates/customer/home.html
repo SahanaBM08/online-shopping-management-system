@@ -19,7 +19,7 @@
     <div class="hero-visual" aria-hidden="true">
         {% set hero_items = featured[:4] if featured|length >= 4 else latest[:4] %}
         {% for p in hero_items %}
-        <div class="hero-tile hero-tile-{{ loop.index }}">
+        <div class="hero-tile hero-tile-{{ loop.index }} card-reveal tilt">
             <img src="{{ p.image_path or '/static/images/placeholder.jpg' }}" alt="" loading="eager" onerror="this.onerror=null;this.src='/static/images/placeholder.jpg'">
         </div>
         {% endfor %}
@@ -34,28 +34,28 @@
 </section>
 
 <section class="atelier-strip" aria-label="Store highlights">
-    <div class="atelier-pillar">
+    <div class="atelier-pillar card-reveal">
         <span class="atelier-pillar-dot bg-soft-navy"><i class="bi bi-truck" aria-hidden="true"></i></span>
         <div>
             <h3>Free delivery over ₹500</h3>
             <p>Flat ₹49 shipping below ₹500 across every order</p>
         </div>
     </div>
-    <div class="atelier-pillar">
+    <div class="atelier-pillar card-reveal">
         <span class="atelier-pillar-dot bg-soft-forest"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
         <div>
             <h3>Verified live stock</h3>
             <p>Inventory checked inside each checkout transaction</p>
         </div>
     </div>
-    <div class="atelier-pillar">
+    <div class="atelier-pillar card-reveal">
         <span class="atelier-pillar-dot bg-soft-chocolate"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
         <div>
             <h3>Flexible payment</h3>
             <p>Cash on Delivery or simulated UPI and card options</p>
         </div>
     </div>
-    <div class="atelier-pillar">
+    <div class="atelier-pillar card-reveal">
         <span class="atelier-pillar-dot bg-soft-burgundy"><i class="bi bi-receipt" aria-hidden="true"></i></span>
         <div>
             <h3>Invoices and tracking</h3>
@@ -74,7 +74,7 @@
     </div>
     <div class="category-grid" id="categories">
         {% for c in categories %}
-        <a class="category-card" href="{{ url_for('customer.products', category=c.category_id) }}">
+        <a class="category-card card-reveal tilt" href="{{ url_for('customer.products', category=c.category_id) }}">
             <span class="category-icon"><i class="bi {{ category_icon(c.category_name) }}" aria-hidden="true"></i></span>
             <span class="category-name">{{ c.category_name }}</span>
             <span class="category-count">{{ c.product_count }} product{{ '' if c.product_count == 1 else 's' }}</span>

@@ -13,7 +13,7 @@
 
 <section aria-label="Key performance indicators">
     <div class="kpi-grid">
-        <div class="kpi-card kpi-card-featured">
+        <div class="kpi-card kpi-card-featured card-reveal tilt">
             <span class="kpi-icon bg-soft-navy"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
             <div class="kpi-body">
                 <div class="kpi-label">Order value</div>
@@ -21,7 +21,7 @@
                 <div class="kpi-note">Sum of order totals, cancelled excluded</div>
             </div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card card-reveal tilt">
             <span class="kpi-icon bg-soft-slate"><i class="bi bi-receipt" aria-hidden="true"></i></span>
             <div class="kpi-body">
                 <div class="kpi-label">Total orders</div>
@@ -29,7 +29,7 @@
                 <div class="kpi-note">All orders, including cancelled</div>
             </div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card card-reveal tilt">
             <span class="kpi-icon bg-soft-forest"><i class="bi bi-people" aria-hidden="true"></i></span>
             <div class="kpi-body">
                 <div class="kpi-label">Customers</div>
@@ -37,7 +37,7 @@
                 <div class="kpi-note">Registered customer accounts</div>
             </div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card card-reveal tilt">
             <span class="kpi-icon bg-soft-navy"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
             <div class="kpi-body">
                 <div class="kpi-label">Active products</div>
@@ -45,7 +45,7 @@
                 <div class="kpi-note">Visible in the storefront</div>
             </div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card card-reveal tilt">
             <span class="kpi-icon bg-soft-chocolate"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
             <div class="kpi-body">
                 <div class="kpi-label">Pending orders</div>
@@ -53,7 +53,7 @@
                 <div class="kpi-note">Waiting for store confirmation</div>
             </div>
         </div>
-        <div class="kpi-card">
+        <div class="kpi-card card-reveal tilt">
             <span class="kpi-icon bg-soft-burgundy"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
             <div class="kpi-body">
                 <div class="kpi-label">Low stock items</div>
@@ -67,7 +67,7 @@
 <section aria-label="Payment reconciliation" class="mb-1">
     <h2 class="visually-hidden">Payment reconciliation</h2>
     <div class="recon-grid">
-        <div class="recon-card recon-card-collected">
+        <div class="recon-card recon-card-collected card-reveal tilt">
             <span class="recon-icon bg-soft-forest"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
             <div>
                 <div class="recon-label">Collected payments</div>
@@ -75,7 +75,7 @@
                 <div class="recon-sub">Payments with status Paid</div>
             </div>
         </div>
-        <div class="recon-card recon-card-pending">
+        <div class="recon-card recon-card-pending card-reveal tilt">
             <span class="recon-icon bg-soft-chocolate"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
             <div>
                 <div class="recon-label">Pending payments</div>
@@ -83,7 +83,7 @@
                 <div class="recon-sub">Mostly Cash on Delivery orders</div>
             </div>
         </div>
-        <div class="recon-card recon-card-cancelled">
+        <div class="recon-card recon-card-cancelled card-reveal tilt">
             <span class="recon-icon bg-soft-burgundy"><i class="bi bi-x-circle" aria-hidden="true"></i></span>
             <div>
                 <div class="recon-label">Cancelled orders</div>
@@ -96,7 +96,7 @@
 
 <div class="row g-4 mb-4">
     <div class="col-xl-8">
-        <section class="panel h-100" aria-labelledby="monthly-heading">
+        <section class="panel h-100 card-reveal" aria-labelledby="monthly-heading">
             <div class="panel-head">
                 <div>
                     <h2 class="panel-title" id="monthly-heading">Monthly sales — {{ year }}</h2>
@@ -111,7 +111,7 @@
         </section>
     </div>
     <div class="col-xl-4">
-        <section class="panel h-100" aria-labelledby="status-heading">
+        <section class="panel h-100 card-reveal" aria-labelledby="status-heading">
             <div class="panel-head">
                 <div>
                     <h2 class="panel-title" id="status-heading">Orders by status</h2>
@@ -135,7 +135,7 @@
 
 <div class="row g-4 mb-4">
     <div class="col-lg-6">
-        <section class="panel h-100" aria-labelledby="top-heading">
+        <section class="panel h-100 card-reveal" aria-labelledby="top-heading">
             <div class="panel-head">
                 <div>
                     <h2 class="panel-title" id="top-heading">Top selling products</h2>
@@ -163,7 +163,7 @@
         </section>
     </div>
     <div class="col-lg-6">
-        <section class="panel h-100" aria-labelledby="low-heading">
+        <section class="panel h-100 card-reveal" aria-labelledby="low-heading">
             <div class="panel-head">
                 <div>
                     <h2 class="panel-title" id="low-heading">Low stock alerts</h2>
@@ -199,7 +199,7 @@
     </div>
 </div>
 
-<section class="panel" aria-labelledby="recent-heading">
+<section class="panel card-reveal" aria-labelledby="recent-heading">
     <div class="panel-head">
         <div>
             <h2 class="panel-title" id="recent-heading">Recent orders</h2>

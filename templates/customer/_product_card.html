@@ -1,5 +1,5 @@
 <div class="col">
-    <article class="product-card">
+    <article class="product-card card-reveal tilt">
         <a class="product-media" href="{{ url_for('customer.product_detail', product_id=p.product_id) }}" aria-label="View {{ p.product_name }}">
             <picture>
                 <source srcset="{{ (p.image_path or '/static/images/placeholder.jpg').rsplit('.', 1)[0] + '.webp' }}" type="image/webp">
