@@ -5,7 +5,7 @@ Date of last run: 20 December 2026
 ## Environment
 
 - Windows 11 (Git Bash shell), Python 3.13 in a local `venv`
-- Flask 3.1.2, Flask-WTF 1.2.2, mysql-connector-python 9.5.0, Pillow 11.0.0, pytest
+- Flask 3.1.2, Flask-WTF 1.2.2, mysql-connector-python 9.5.0, Pillow 11.0.0, pytest, Playwright 1.66.1, pytest-playwright 0.10.0
 - MySQL 8.0 in Docker container `shopsphere-mysql` on 127.0.0.1:3306
 - Flask test client for automated tests
 - Packaged Chromium browser (Freebuff Local browser) for visual checks against the running dev server at `http://127.0.0.1:5000`
@@ -24,6 +24,27 @@ Observed result:
 .............................                                            [100%]
 29 passed in 12.83s
 ```
+
+Browser end-to-end tests (Playwright, Chromium, live Flask server):
+
+```bash
+venv\Scripts\python -m pytest tests/test_e2e.py -q
+```
+
+Observed result:
+
+```
+..                                                                       [100%]
+2 passed in 14.19s
+```
+
+Run both suites together:
+
+```bash
+venv\Scripts\python -m pytest tests/test_app.py tests/test_e2e.py -q
+```
+
+Observed result: 31 passed.
 
 ### Test isolation
 
@@ -112,6 +133,6 @@ On the reports page with `date_from=2026-11-01&date_to=2026-11-30`: order value 
 - Firefox, Safari, Edge and physical mobile devices were not tested; all browser checks used the packaged Chromium browser.
 - No automated accessibility audit (for example axe or Lighthouse) was run. Labels, focus styles, skip link and colour contrast were reviewed by code inspection and visual checks only.
 - CSS hover and transition effects were not watched in motion because the browser tool pauses animations while idle.
-- Write flows other than login were not submitted through the browser UI; checkout, cancellation, admin status changes, product/category/inventory updates and image uploads were exercised through the automated Flask test client against the isolated test database. During the browser walkthrough, one test item added to the live cart was removed again with SQL, and the pre-existing cart row (cart_id 5) was left unchanged.
+- Checkout and admin status changes are now also exercised through the browser UI by the Playwright E2E suite (2 tests). Other write flows (cancellation, product/category/inventory updates, image uploads) remain test-client only. During the browser walkthrough, one test item added to the live cart was removed again with SQL, and the pre-existing cart row (cart_id 5) was left unchanged.
 - The CSV file download was verified with the test client (content and file name), not by clicking the download button in the browser.
 - Load, performance and concurrent multi-user stress testing were not performed. Concurrency safety was reviewed by code and tested with sequential repeated requests.

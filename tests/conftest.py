@@ -97,3 +97,36 @@ def customer_client(app):
                   follow_redirects=True)
     assert b"Welcome back" in resp.data
     return c
+
+
+@pytest.fixture(scope="session")
+def live_server(test_database):
+    """Run the Flask app on a real port for browser-based E2E tests."""
+    import threading
+    import time
+    import urllib.request
+
+    from app import app as flask_app
+
+    flask_app.config.update(
+        TESTING=False,
+        WTF_CSRF_ENABLED=True,
+        DB_NAME=test_database,
+        SECRET_KEY="test-secret-key",
+        SERVER_NAME=None,
+    )
+
+    port = 5017
+    def run():
+        flask_app.run(host="127.0.0.1", port=port, use_reloader=False, threaded=True)
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    base = "http://127.0.0.1:{}".format(port)
+    for _ in range(50):
+        try:
+            urllib.request.urlopen(base + "/")
+            break
+        except Exception:
+            time.sleep(0.2)
+    yield base
