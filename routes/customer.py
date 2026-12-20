@@ -67,7 +67,7 @@ def home():
         "FROM products p JOIN categories c ON p.category_id = c.category_id "
         "LEFT JOIN order_items oi ON p.product_id = oi.product_id "
         "LEFT JOIN orders o ON oi.order_id = o.order_id "
-        "WHERE p.is_active = 1 GROUP BY p.product_id "
+        "WHERE p.is_active = 1 GROUP BY p.product_id, c.category_name "
         "ORDER BY sold DESC, p.product_id LIMIT 8", fetchall=True)
     offers = query_db(
         "SELECT p.*, c.category_name FROM products p JOIN categories c ON p.category_id = c.category_id "
