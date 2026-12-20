@@ -21,7 +21,7 @@
         <div class="auth-form">
             <h1>Customer login</h1>
             <p class="lead-sm">Use your registered email and password.</p>
-            <form method="post" action="{{ url_for('auth.login') }}">
+            <form method="post" action="{{ url_for('auth.login') }}" data-validate>
                 <div class="mb-3">
                     <label class="form-label" for="loginEmail">Email address</label>
                     <input id="loginEmail" type="email" name="email" class="form-control" required autocomplete="email" autofocus>

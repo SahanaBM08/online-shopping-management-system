@@ -170,8 +170,10 @@ def products():
     query += " ORDER BY p.product_id DESC"
     products_list = query_db(query, params, fetchall=True)
     categories = query_db("SELECT * FROM categories ORDER BY category_name", fetchall=True)
+    low_stock = query_db("SELECT COUNT(*) AS c FROM products WHERE is_active = 1 AND stock_quantity <= 5",
+                         fetchone=True)['c']
     return render_template('admin/products.html', products=products_list, categories=categories,
-                           search=search, category_id=category_id, status=status)
+                           search=search, category_id=category_id, status=status, low_stock=low_stock)
 
 
 def _product_form_values():

@@ -11,6 +11,8 @@
     initSubmitOnce();
     initAdminSidebar();
     initThemeToggle();
+    initInlineValidation();
+    initPasswordStrength();
   });
 
   /* Add the CSRF token to every POST form on the page. */
@@ -301,4 +303,74 @@
       }
     });
   }
+  /* Inline validation for forms marked data-validate. */
+  function initInlineValidation() {
+    document.querySelectorAll('form[data-validate]').forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        var ok = true;
+        form.querySelectorAll('input[required], select[required], textarea[required]').forEach(function (field) {
+          var valid = true;
+          if (field.type === 'email') {
+            valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value.trim());
+          } else if (field.type === 'tel' || field.inputMode === 'numeric') {
+            valid = field.value.trim() === '' || /^[0-9]{10}$/.test(field.value.trim());
+          } else {
+            valid = field.value.trim() !== '';
+          }
+          if (field.minLength && field.value.length > 0 && field.value.length < field.minLength) valid = false;
+          if (!valid) {
+            ok = false;
+            field.classList.add('is-invalid');
+            if (!field.nextElementSibling || !field.nextElementSibling.classList || !field.nextElementSibling.classList.contains('invalid-feedback')) {
+              var fb = document.createElement('div');
+              fb.className = 'invalid-feedback';
+              fb.textContent = 'Please check this field.';
+              field.parentNode.insertBefore(fb, field.nextSibling);
+            }
+          } else {
+            field.classList.remove('is-invalid');
+          }
+        });
+        if (!ok) event.preventDefault();
+      });
+      form.querySelectorAll('input, select, textarea').forEach(function (field) {
+        field.addEventListener('input', function () { field.classList.remove('is-invalid'); });
+      });
+    });
+  }
+
+  /* Live password strength meter for inputs marked data-password-strength. */
+  function initPasswordStrength() {
+    document.querySelectorAll('input[data-password-strength]').forEach(function (input) {
+      var meter = input.parentNode.querySelector('.password-strength');
+      if (!meter) {
+        meter = document.createElement('div');
+        meter.className = 'form-text password-strength';
+        meter.setAttribute('aria-live', 'polite');
+        input.parentNode.appendChild(meter);
+      }
+      function score(pw) {
+        var s = 0;
+        if (pw.length >= 6) s++;
+        if (pw.length >= 10) s++;
+        if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++;
+        if (/[0-9]/.test(pw)) s++;
+        if (/[^A-Za-z0-9]/.test(pw)) s++;
+        return s;
+      }
+      function label(s) {
+        if (s <= 1) return 'Weak';
+        if (s <= 3) return 'Fair';
+        return 'Strong';
+      }
+      input.addEventListener('input', function () {
+        var pw = input.value;
+        if (!pw) { meter.textContent = ''; meter.className = 'form-text password-strength'; return; }
+        var s = score(pw);
+        meter.textContent = 'Password strength: ' + label(s);
+        meter.className = 'form-text password-strength ' + (s <= 1 ? 'text-danger' : s <= 3 ? 'text-warning' : 'text-success');
+      });
+    });
+  }
+
 })();

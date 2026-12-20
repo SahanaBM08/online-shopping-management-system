@@ -1,4 +1,5 @@
 import re
+import time
 
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -7,6 +8,37 @@ from mysql.connector import IntegrityError
 from db import query_db
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/auth')
+
+MAX_LOGIN_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 60
+
+
+def _login_key(scope):
+    return 'login_attempts_{}'.format(scope)
+
+
+def _is_locked(scope):
+    data = session.get(_login_key(scope))
+    if not data:
+        return False
+    if data.get('locked_until', 0) > time.time():
+        return True
+    # lock expired: reset
+    session.pop(_login_key(scope), None)
+    return False
+
+
+def _record_failure(scope):
+    key = _login_key(scope)
+    data = session.get(key) or {'count': 0, 'locked_until': 0}
+    data['count'] = data.get('count', 0) + 1
+    if data['count'] >= MAX_LOGIN_ATTEMPTS:
+        data['locked_until'] = time.time() + LOGIN_LOCKOUT_SECONDS
+    session[key] = data
+
+
+def _reset_attempts(scope):
+    session.pop(_login_key(scope), None)
 
 
 def is_valid_email(email):
@@ -66,11 +98,15 @@ def register():
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
+    if _is_locked('customer'):
+        flash('Too many failed attempts. Try again in a minute.', 'danger')
+        return render_template('auth/login.html'), 429
     if request.method == 'POST':
         email = request.form.get('email', '').strip().lower()
         password = request.form.get('password', '')
         user = query_db("SELECT * FROM users WHERE email = %s", (email,), fetchone=True)
         if user and user['role'] == 'customer' and check_password_hash(user['password_hash'], password):
+            _reset_attempts('customer')
             session.clear()
             session['user_id'] = user['user_id']
             session['user_name'] = user['full_name']
@@ -80,24 +116,30 @@ def login():
         if user and user['role'] == 'admin' and check_password_hash(user['password_hash'], password):
             flash('Use the administrator login for admin accounts.', 'warning')
             return redirect(url_for('auth.admin_login'))
+        _record_failure('customer')
         flash('Invalid email or password.', 'danger')
     return render_template('auth/login.html')
 
 
 @auth_bp.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
+    if _is_locked('admin'):
+        flash('Too many failed attempts. Try again in a minute.', 'danger')
+        return render_template('auth/admin_login.html'), 429
     if request.method == 'POST':
         email = request.form.get('email', '').strip().lower()
         password = request.form.get('password', '')
         user = query_db(
             "SELECT * FROM users WHERE email = %s AND role = 'admin'", (email,), fetchone=True)
         if user and check_password_hash(user['password_hash'], password):
+            _reset_attempts('admin')
             session.clear()
             session['user_id'] = user['user_id']
             session['user_name'] = user['full_name']
             session['user_role'] = user['role']
             flash('Welcome, admin.', 'success')
             return redirect(url_for('admin.dashboard'))
+        _record_failure('admin')
         flash('Invalid admin credentials.', 'danger')
     return render_template('auth/admin_login.html')
 

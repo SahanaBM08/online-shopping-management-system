@@ -21,7 +21,7 @@
         <div class="auth-form">
             <h1>Create an account</h1>
             <p class="lead-sm">It takes less than a minute.</p>
-            <form method="post" action="{{ url_for('auth.register') }}">
+            <form method="post" action="{{ url_for('auth.register') }}" data-validate>
                 <div class="mb-3">
                     <label class="form-label" for="regName">Full name</label>
                     <input id="regName" type="text" name="full_name" class="form-control" value="{{ form_data.get('full_name', '') }}" required maxlength="100" autocomplete="name" autofocus>
@@ -39,7 +39,8 @@
                     <div class="col-md-6">
                         <label class="form-label" for="regPassword">Password</label>
                         <div class="password-wrap">
-                            <input id="regPassword" type="password" name="password" class="form-control" required minlength="6" autocomplete="new-password">
+                            <input id="regPassword" type="password" name="password" class="form-control" required minlength="6" autocomplete="new-password" data-password-strength>
+                            <div class="form-text password-strength" data-strength-for="regPassword" aria-live="polite"></div>
                             <button type="button" class="password-toggle" data-toggle-password="regPassword" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
                         </div>
                     </div>
