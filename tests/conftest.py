@@ -1,4 +1,4 @@
-"""Pytest fixtures for ShopSphere.
+"""Pytest fixtures for SanaCart.
 
 Write tests run against an isolated database (shopsphere_test_db).
 The live application database (shopsphere_db) is never modified by tests.

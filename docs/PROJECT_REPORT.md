@@ -1,4 +1,4 @@
-# Project Report — ShopSphere 2.0
+# Project Report — SanaCart 2.0
 ## Online Shopping Management System
 
 **Course:** Database Management Systems — Mini Project
@@ -9,9 +9,9 @@
 
 ## 1. Abstract
 
-ShopSphere is an online shopping management system built around a relational MySQL database. It provides a customer storefront (catalogue, cart, wishlist, checkout, orders, invoices and profile) and a separate administrator panel (dashboard, products, categories, inventory, orders, customers, payments and sales reports with CSV export). The project demonstrates database design and programming concepts in a working application: normalised tables, primary and foreign keys, CHECK and UNIQUE constraints, indexes, views, a stored procedure, a trigger for stock auditing, and multi-statement transactions with row locking.
+SanaCart is an online shopping management system built around a relational MySQL database. It provides a customer storefront (catalogue, cart, wishlist, checkout, orders, invoices and profile) and a separate administrator panel (dashboard, products, categories, inventory, orders, customers, payments and sales reports with CSV export). The project demonstrates database design and programming concepts in a working application: normalised tables, primary and foreign keys, CHECK and UNIQUE constraints, indexes, views, a stored procedure, a trigger for stock auditing, and multi-statement transactions with row locking.
 
-ShopSphere 2.0 is a refinement of the earlier version. It keeps the same database records, product IDs, order history and overall architecture, and improves the interface, product photography, security, database logic, automated tests and documentation.
+SanaCart 2.0 is a refinement of the earlier version. It keeps the same database records, product IDs, order history and overall architecture, and improves the interface, product photography, security, database logic, automated tests and documentation.
 
 ---
 
@@ -19,7 +19,7 @@ ShopSphere 2.0 is a refinement of the earlier version. It keeps the same databas
 
 Online shopping systems manage products, customers, orders and payments, and must keep these records consistent under concurrent actions. A simple front end is not enough: the database must prevent negative stock, duplicate orders and incorrect revenue figures.
 
-ShopSphere addresses this with:
+SanaCart addresses this with:
 
 - a normalised MySQL schema with referential integrity;
 - a checkout transaction that re-checks stock and writes the order, items, payment, stock reduction and cart clearing atomically;
@@ -48,7 +48,7 @@ ShopSphere addresses this with:
 
 ---
 
-## 5. Existing system and refinements in ShopSphere 2.0
+## 5. Existing system and refinements in SanaCart 2.0
 
 The first version already had the working Flask + MySQL application, schema and seed data. The refinement was done in place, without rebuilding or resetting the database.
 
@@ -100,7 +100,7 @@ The first version already had the working Flask + MySQL application, schema and 
 
 ## 6. System architecture
 
-ShopSphere uses a classic three-layer structure:
+SanaCart uses a classic three-layer structure:
 
 ```
 Browser (HTML + CSS + Bootstrap + app.js + Chart.js)
@@ -234,7 +234,7 @@ Firefox, Safari and physical mobile devices were not tested; no automated access
 
 ## 13. Conclusion
 
-ShopSphere 2.0 shows how database concepts — normalisation, constraints, indexes, views, stored procedures, triggers and transactions — work together in a complete web application. The checkout, cancellation and status-change transactions protect stock and payment consistency, the reporting queries give correct non-cancelled revenue figures, and the refined interface makes the storefront and admin panel clear and usable on desktop, tablet and mobile widths. Automated tests on an isolated database confirmed the main behaviours, and direct browser checks confirmed layout, charts and clean consoles at four screen widths.
+SanaCart 2.0 shows how database concepts — normalisation, constraints, indexes, views, stored procedures, triggers and transactions — work together in a complete web application. The checkout, cancellation and status-change transactions protect stock and payment consistency, the reporting queries give correct non-cancelled revenue figures, and the refined interface makes the storefront and admin panel clear and usable on desktop, tablet and mobile widths. Automated tests on an isolated database confirmed the main behaviours, and direct browser checks confirmed layout, charts and clean consoles at four screen widths.
 
 ---
 

@@ -1,4 +1,4 @@
-"""Real-browser end-to-end tests for ShopSphere."""
+"""Real-browser end-to-end tests for SanaCart."""
 import re
 import time
 

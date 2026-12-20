@@ -1,5 +1,5 @@
 -- ============================================================
--- ShopSphere - Online Shopping Management System
+-- SanaCart - Online Shopping Management System
 -- Database Schema (MySQL 8.0+)
 -- ============================================================
 

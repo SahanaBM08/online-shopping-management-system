@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{% block title %}ShopSphere{% endblock %}</title>
+    <title>{% block title %}SanaCart{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
     </div>
     <div class="container">
         <div class="header-main">
-            <a class="brand" href="{{ url_for('customer.home') }}" aria-label="ShopSphere home">
+            <a class="brand" href="{{ url_for('customer.home') }}" aria-label="SanaCart home">
                 <span class="brand-mark"><i class="bi bi-bag-heart-fill" aria-hidden="true"></i></span>
                 <span class="brand-text">Shop<span>Sphere</span></span>
             </a>
@@ -110,7 +110,7 @@
             <div>
                 <a class="footer-brand" href="{{ url_for('customer.home') }}">
                     <span class="brand-mark"><i class="bi bi-bag-heart-fill" aria-hidden="true"></i></span>
-                    ShopSphere
+                    SanaCart
                 </a>
                 <p class="footer-about">An online shopping management system built with Flask and MySQL. Browse products, place orders with Cash on Delivery or simulated online payment, and track every order.</p>
             </div>
@@ -152,7 +152,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <span>&copy; 2026 ShopSphere. Academic DBMS project.</span>
+            <span>&copy; 2026 SanaCart. Academic DBMS project.</span>
             <span>Built with Flask, MySQL and Bootstrap 5.</span>
         </div>
     </div>

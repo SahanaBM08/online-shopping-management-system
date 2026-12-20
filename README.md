@@ -1,8 +1,8 @@
-# ShopSphere — Online Shopping Management System
+# SanaCart — Online Shopping Management System
 
-ShopSphere is a database-driven online shopping web application built with **Flask** and **MySQL** for a second-year engineering DBMS mini-project. It has a customer storefront and a separate admin panel, backed by a normalized relational schema with constraints, indexes, views, a stored procedure, a trigger and explicit ACID transactions.
+SanaCart is a database-driven online shopping web application built with **Flask** and **MySQL** for a second-year engineering DBMS mini-project. It has a customer storefront and a separate admin panel, backed by a normalized relational schema with constraints, indexes, views, a stored procedure, a trigger and explicit ACID transactions.
 
-This version (ShopSphere 2.0) keeps the original database records, product IDs, order history and architecture, and refines the interface, security, database logic, product imagery, tests and documentation.
+This version (SanaCart 2.0) keeps the original database records, product IDs, order history and architecture, and refines the interface, security, database logic, product imagery, tests and documentation.
 
 ---
 

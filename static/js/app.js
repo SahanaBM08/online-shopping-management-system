@@ -1,4 +1,4 @@
-/* ShopSphere 2.0 — shared interactions (vanilla JS) */
+/* SanaCart 2.0 — shared interactions (vanilla JS) */
 (function () {
   'use strict';
 

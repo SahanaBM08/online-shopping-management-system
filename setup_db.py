@@ -1,5 +1,5 @@
 """
-ShopSphere - Database setup script.
+SanaCart - Database setup script.
 
 What it does:
 1. Connects to MySQL server using values from .env (or defaults).
@@ -70,7 +70,7 @@ def get_server_connection():
 
 
 def get_db_connection():
-    """Connect to the ShopSphere database."""
+    """Connect to the SanaCart database."""
     return mysql.connector.connect(
         host=DB_HOST,
         port=DB_PORT,
@@ -217,7 +217,7 @@ def seed_data(cursor, conn):
     customer_hash = generate_password_hash('Customer@123')
 
     users = [
-        (1, 'ShopSphere Admin', 'admin@shopsphere.com', '9000000001', admin_hash, 'admin'),
+        (1, 'SanaCart Admin', 'admin@shopsphere.com', '9000000001', admin_hash, 'admin'),
         (2, 'Rahul Sharma', 'customer@shopsphere.com', '9876543210', customer_hash, 'customer'),
         (3, 'Priya Verma', 'priya@shopsphere.com', '9876543211', customer_hash, 'customer'),
         (4, 'Amit Patel', 'amit@shopsphere.com', '9876543212', customer_hash, 'customer'),
@@ -348,7 +348,7 @@ def seed_data(cursor, conn):
 
 
 def main():
-    print("=== ShopSphere Database Setup ===")
+    print("=== SanaCart Database Setup ===")
     print(f"Host: {DB_HOST}:{DB_PORT}  User: {DB_USER}  DB: {DB_NAME}")
 
     # 1. Create database

@@ -1,6 +1,6 @@
 # Product Image Credits and Notes
 
-All 36 product images in `static/images/products/` were generated originally for this ShopSphere project on 20 December 2026 using the built-in AI text-to-image generator available in the development environment. No third-party stock photos, brand logos or copyrighted product photos were downloaded or reused.
+All 36 product images in `static/images/products/` were generated originally for this SanaCart project on 20 December 2026 using the built-in AI text-to-image generator available in the development environment. No third-party stock photos, brand logos or copyrighted product photos were downloaded or reused.
 
 - The images are illustrative product photos for an academic project. They do not depict specific branded products.
 - Each generated image was square-cropped, resized to 800×800 pixels and saved as a progressive JPEG at quality 82 (total folder size about 1.2 MB; the largest file is about 66 KB).

@@ -1,5 +1,5 @@
 -- ============================================================
--- ShopSphere - Demonstration Queries
+-- SanaCart - Demonstration Queries
 -- Run these in MySQL to demonstrate DBMS concepts during viva.
 -- ============================================================
 

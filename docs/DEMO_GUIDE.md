@@ -1,4 +1,4 @@
-# Demo Guide — ShopSphere
+# Demo Guide — SanaCart
 
 A suggested script for a 10–15 minute academic demonstration. Practise it once before the viva.
 

@@ -1,4 +1,4 @@
-"""Automated tests for ShopSphere.
+"""Automated tests for SanaCart.
 
 All write tests run on the isolated shopsphere_test_db database created by
 tests/conftest.py. The live shopsphere_db is not changed by these tests.
@@ -60,7 +60,7 @@ def test_home_page_renders_storefront(client):
     r = client.get("/home")
     html = r.get_data(as_text=True)
     assert r.status_code == 200
-    assert "ShopSphere" in html
+    assert "SanaCart" in html
     assert "Shop by category" in html
     assert "Featured products" in html
     assert "Latest arrivals" in html

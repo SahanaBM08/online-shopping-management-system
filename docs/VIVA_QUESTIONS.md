@@ -1,8 +1,8 @@
-# Viva Questions and Answers — ShopSphere
+# Viva Questions and Answers — SanaCart
 
 Short, accurate answers based on the current implementation.
 
-### 1. What is ShopSphere?
+### 1. What is SanaCart?
 A database-driven online shopping web application built with Flask and MySQL. It has a customer storefront and an admin panel, and demonstrates database design, SQL features (views, stored procedure, trigger, transactions) and web security.
 
 ### 2. Which DBMS and storage engine are used and why?

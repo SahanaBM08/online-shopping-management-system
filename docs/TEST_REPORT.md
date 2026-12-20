@@ -1,4 +1,4 @@
-# Test Report — ShopSphere 2.0
+# Test Report — SanaCart 2.0
 
 Date of last run: 20 December 2026
 

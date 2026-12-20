@@ -2,7 +2,7 @@ USE shopsphere_db;
 
 -- Users (1 admin + 5 customers)
 INSERT IGNORE INTO users (user_id, full_name, email, phone, password_hash, role) VALUES
-(1, 'ShopSphere Admin', 'admin@shopsphere.com', '9000000001', 'scrypt:32768:8:1$FWuf1KamWk5jHVht$f5e6c4bf9079befa37d453f1b5405bba422a918d804f46840270208c542e1e6a357f238e71b5e626ba9d5b71ce0992aca8bbbeb010f2370075d842022d529093', 'admin'),
+(1, 'SanaCart Admin', 'admin@shopsphere.com', '9000000001', 'scrypt:32768:8:1$FWuf1KamWk5jHVht$f5e6c4bf9079befa37d453f1b5405bba422a918d804f46840270208c542e1e6a357f238e71b5e626ba9d5b71ce0992aca8bbbeb010f2370075d842022d529093', 'admin'),
 (2, 'Rahul Sharma', 'customer@shopsphere.com', '9876543210', 'scrypt:32768:8:1$bsas96w64UuGIVq9$6990d2d65269466d8d526a98561f395e59210aca49f221129cc616100d5defe51ca03783ded6f0d0abe903f79b2f62a12b1351db575fc9b1201a8b70b86e81ec', 'customer'),
 (3, 'Priya Verma', 'priya@shopsphere.com', '9876543211', 'scrypt:32768:8:1$bsas96w64UuGIVq9$6990d2d65269466d8d526a98561f395e59210aca49f221129cc616100d5defe51ca03783ded6f0d0abe903f79b2f62a12b1351db575fc9b1201a8b70b86e81ec', 'customer'),
 (4, 'Amit Patel', 'amit@shopsphere.com', '9876543212', 'scrypt:32768:8:1$bsas96w64UuGIVq9$6990d2d65269466d8d526a98561f395e59210aca49f221129cc616100d5defe51ca03783ded6f0d0abe903f79b2f62a12b1351db575fc9b1201a8b70b86e81ec', 'customer'),

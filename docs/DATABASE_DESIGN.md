@@ -1,4 +1,4 @@
-# Database Design — ShopSphere
+# Database Design — SanaCart
 
 ## 1. Overview
 
@@ -81,7 +81,7 @@ LEFT JOIN orders o ON oi.order_id = o.order_id
 GROUP BY p.product_id, p.product_name, c.category_name, p.selling_price, p.stock_quantity;
 ```
 
-> **Fix in ShopSphere 2.0:** the earlier version of `product_sales_summary` counted items from cancelled orders. Both views now use `CASE WHEN o.order_status <> 'Cancelled'` so cancelled orders do not inflate units sold or revenue. The live database view was replaced and `schema.sql` was updated.
+> **Fix in SanaCart 2.0:** the earlier version of `product_sales_summary` counted items from cancelled orders. Both views now use `CASE WHEN o.order_status <> 'Cancelled'` so cancelled orders do not inflate units sold or revenue. The live database view was replaced and `schema.sql` was updated.
 
 ## 4. Stored procedure
 

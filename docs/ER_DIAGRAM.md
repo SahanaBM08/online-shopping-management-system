@@ -1,4 +1,4 @@
-# ER Diagram — ShopSphere
+# ER Diagram — SanaCart
 
 The database uses ten InnoDB tables. `users` holds both customers and administrators (distinguished by `role`). The diagram below is written in Mermaid and renders on GitHub, VS Code (Mermaid preview) and mermaid.live.
 
