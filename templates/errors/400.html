@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Bad request — ShopSphere{% endblock %}
+{% block content %}
+<div class="page">
+    <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-exclamation-circle" aria-hidden="true"></i></div>
+        <h3>400 — Bad request</h3>
+        <p>The request could not be processed. Go back and try again.</p>
+        <div class="d-flex gap-2 justify-content-center flex-wrap">
+            <a href="{{ url_for('customer.home') }}" class="btn btn-primary">Go to home</a>
+            <a href="{{ url_for('customer.products') }}" class="btn btn-outline-secondary">Browse products</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

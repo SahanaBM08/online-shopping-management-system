@@ -1,26 +1,58 @@
 {% extends 'admin/base_admin.html' %}
-{% block title %}Customers - Admin{% endblock %}
+{% block title %}Customers{% endblock %}
 {% block content %}
-<h3 class="mb-3">Customers</h3>
-<div class="card border-0 shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th><th>Orders</th><th>Total Spent</th><th>Action</th></tr></thead>
+<div class="admin-page-head">
+    <div>
+        <h1>Customers</h1>
+        <p>{{ customers|length }} registered customer{{ '' if customers|length == 1 else 's' }}. Total spent excludes cancelled orders.</p>
+    </div>
+</div>
+
+<section class="panel" aria-label="Customer list">
+    {% if customers %}
+    <div class="table-wrap">
+        <table class="table table-clean">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Registered</th>
+                    <th scope="col" class="num">Orders</th>
+                    <th scope="col" class="num">Total spent</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
             <tbody>
-            {% for c in customers %}
-            <tr>
-                <td>{{ c.user_id }}</td>
-                <td>{{ c.full_name }}</td>
-                <td>{{ c.email }}</td>
-                <td>{{ c.phone }}</td>
-                <td>{{ c.created_at }}</td>
-                <td>{{ c.order_count }}</td>
-                <td>Rs. {{ '%.2f'|format(c.total_spent) }}</td>
-                <td><a href="{{ url_for('admin.customer_detail', user_id=c.user_id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
-            </tr>
-            {% endfor %}
+                {% for c in customers %}
+                <tr>
+                    <td class="mono text-muted-2">#{{ c.user_id }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar" aria-hidden="true">{{ c.full_name[:1]|upper }}</span>
+                            <span class="fw-semibold">{{ c.full_name }}</span>
+                        </div>
+                    </td>
+                    <td>{{ c.email }}</td>
+                    <td>{{ c.phone or '—' }}</td>
+                    <td class="text-nowrap">{{ c.created_at|date_fmt }}</td>
+                    <td class="num">{{ c.order_count }}</td>
+                    <td class="num fw-semibold">{{ c.total_spent|currency }}</td>
+                    <td class="num"><a href="{{ url_for('admin.customer_detail', user_id=c.user_id) }}" class="btn btn-outline-secondary btn-sm">View</a></td>
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
-</div>
+    {% else %}
+    <div class="panel-body">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
+            <h3>No customers yet</h3>
+            <p>Customer accounts will appear here after registration.</p>
+        </div>
+    </div>
+    {% endif %}
+</section>
 {% endblock %}

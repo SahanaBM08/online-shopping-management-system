@@ -1,47 +1,72 @@
 {% extends 'base.html' %}
-{% block title %}My Orders - ShopSphere{% endblock %}
+{% block title %}My orders — ShopSphere{% endblock %}
 {% block content %}
-<h3 class="mb-3">My Orders</h3>
-{% if orders %}
-{% for o in orders %}
-<div class="card border-0 shadow-sm mb-3">
-    <div class="card-body">
-        <div class="row align-items-center">
-            <div class="col-md-2">
-                <strong>#{{ o.order_id }}</strong><br>
-                <small class="text-muted">{{ o.order_date }}</small>
+<div class="page">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">My orders</h1>
+            <p class="page-sub">Track deliveries, open invoices and cancel orders that are still Pending or Confirmed.</p>
+        </div>
+        <a href="{{ url_for('customer.products') }}" class="btn btn-outline-primary btn-sm">Continue shopping</a>
+    </div>
+
+    {% if orders %}
+    {% for o in orders %}
+    <article class="order-card" aria-label="Order {{ o.order_id }}">
+        <div class="order-card-head">
+            <div>
+                <span class="order-id">Order <span class="order-ref">#{{ o.order_id }}</span></span>
+                <span class="order-date ms-2"><i class="bi bi-calendar3" aria-hidden="true"></i> {{ o.order_date|datetime_fmt }}</span>
             </div>
-            <div class="col-md-4">
-                {% for it in o['items'] %}
-                <small>{{ it.product_name }} x {{ it.quantity }}</small><br>
-                {% endfor %}
-            </div>
-            <div class="col-md-2">
-                <strong>Rs. {{ '%.2f'|format(o.total_amount) }}</strong>
-            </div>
-            <div class="col-md-2">
-                <span class="badge-status status-{{ o.order_status }}">{{ o.order_status }}</span><br>
-                <small class="text-muted">{{ o.payment_status }}</small>
-            </div>
-            <div class="col-md-2 text-end">
-                <a href="{{ url_for('customer.order_detail', order_id=o.order_id) }}" class="btn btn-outline-primary btn-sm">Details</a>
-                {% if o.order_status in ['Pending','Confirmed'] %}
-                <form method="post" action="{{ url_for('customer.cancel_order') }}" class="d-inline"
-                      onsubmit="return confirm('Cancel this order?');">
-                    <input type="hidden" name="order_id" value="{{ o.order_id }}">
-                    <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
-                </form>
+            <div class="order-pills">
+                <span class="pill pill-{{ o.order_status|lower }}">{{ o.order_status }}</span>
+                {% if o.payment_status %}
+                <span class="pill pill-{{ o.payment_status|lower }}">{{ o.payment_status }}</span>
+                <span class="fs-78 text-muted-2 align-self-center">{{ o.payment_method }}</span>
                 {% endif %}
             </div>
         </div>
+        <div class="order-card-body">
+            <div class="order-thumbs">
+                {% for it in o['items'][:3] %}
+                <img class="order-thumb" src="{{ it.image_path or '/static/images/placeholder.jpg' }}" alt="{{ it.product_name }}" onerror="this.onerror=null;this.src='/static/images/placeholder.jpg'">
+                {% endfor %}
+                {% if o['items']|length > 3 %}
+                <span class="order-thumb-more" aria-label="{{ o['items']|length - 3 }} more items">+{{ o['items']|length - 3 }}</span>
+                {% endif %}
+                <div class="order-item-names">
+                    {% for it in o['items'] %}
+                    {{ it.product_name }} × {{ it.quantity }}{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="order-meta">
+                <div>
+                    <span class="order-total-label">Order total</span>
+                    <span class="order-total-value">{{ o.total_amount|currency }}</span>
+                </div>
+                <div class="order-actions">
+                    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('customer.order_detail', order_id=o.order_id) }}">View details</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('customer.invoice', order_id=o.order_id) }}" target="_blank" rel="noopener">Invoice</a>
+                    {% if o.order_status in ['Pending', 'Confirmed'] %}
+                    <form method="post" action="{{ url_for('customer.cancel_order') }}"
+                          data-confirm="Cancel order #{{ o.order_id }}? Stock for its items will be returned and this cannot be undone.">
+                        <input type="hidden" name="order_id" value="{{ o.order_id }}">
+                        <button class="btn btn-outline-danger btn-sm" type="submit">Cancel order</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon"><i class="bi bi-receipt" aria-hidden="true"></i></div>
+        <h3>No orders yet</h3>
+        <p>When you place an order, it will appear here with its delivery status, payment status and invoice.</p>
+        <a href="{{ url_for('customer.products') }}" class="btn btn-primary">Start shopping</a>
     </div>
+    {% endif %}
 </div>
-{% endfor %}
-{% else %}
-<div class="empty-state">
-    <i class="bi bi-receipt"></i>
-    <h4 class="mt-3">No orders yet</h4>
-    <a href="{{ url_for('customer.products') }}" class="btn btn-primary mt-2">Start Shopping</a>
-</div>
-{% endif %}
 {% endblock %}

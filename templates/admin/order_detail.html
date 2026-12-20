@@ -1,65 +1,147 @@
 {% extends 'admin/base_admin.html' %}
-{% block title %}Order #{{ order.order_id }} - Admin{% endblock %}
+{% block title %}Order #{{ order.order_id }}{% endblock %}
 {% block content %}
-<h3 class="mb-3">Order #{{ order.order_id }}</h3>
-<div class="row g-4">
-    <div class="col-md-8">
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <p><strong>Customer:</strong> {{ order.full_name }} ({{ order.email }})</p>
-                <p><strong>Date:</strong> {{ order.order_date }}</p>
-                <p><strong>Status:</strong> <span class="badge-status status-{{ order.order_status }}">{{ order.order_status }}</span></p>
-                <table class="table table-sm">
-                    <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
-                    <tbody>
-                    {% for it in items %}
-                    <tr>
-                        <td>{{ it.product_name }}</td>
-                        <td>{{ it.quantity }}</td>
-                        <td>Rs. {{ '%.2f'|format(it.unit_price) }}</td>
-                        <td>Rs. {{ '%.2f'|format(it.quantity * it.unit_price) }}</td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-                <div class="text-end">
-                    <div>Subtotal: Rs. {{ '%.2f'|format(order.subtotal) }}</div>
-                    <div>Delivery: Rs. {{ '%.2f'|format(order.delivery_charge) }}</div>
-                    <strong>Grand Total: Rs. {{ '%.2f'|format(order.total_amount) }}</strong>
-                </div>
-            </div>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.orders') }}">Orders</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Order #{{ order.order_id }}</li>
+    </ol>
+</nav>
+
+<div class="admin-page-head">
+    <div>
+        <h1>Order <span class="order-ref">#{{ order.order_id }}</span></h1>
+        <p>Placed {{ order.order_date|datetime_fmt }} by {{ order.full_name }}.</p>
+        <div class="order-pills mt-2">
+            <span class="pill pill-{{ order.order_status|lower }}">{{ order.order_status }}</span>
+            {% if payment %}<span class="pill pill-{{ payment.payment_status|lower }}">Payment: {{ payment.payment_status }}</span>{% endif %}
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <h6>Update Status</h6>
-                <form method="post" action="{{ url_for('admin.order_update_status') }}">
+    <a href="{{ url_for('admin.orders') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to orders</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="panel mb-4" aria-labelledby="admin-items-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="admin-items-heading">Order items</h2>
+                    <p class="panel-sub">{{ items|length }} product{{ '' if items|length == 1 else 's' }}</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead>
+                        <tr>
+                            <th scope="col">Product</th>
+                            <th scope="col" class="num">Qty</th>
+                            <th scope="col" class="num">Unit price</th>
+                            <th scope="col" class="num">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for it in items %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img class="thumb" src="{{ it.image_path or '/static/images/placeholder.jpg' }}" alt="" onerror="this.onerror=null;this.src='/static/images/placeholder.jpg'">
+                                    <span class="fw-semibold">{{ it.product_name }}</span>
+                                </div>
+                            </td>
+                            <td class="num">{{ it.quantity }}</td>
+                            <td class="num">{{ it.unit_price|currency }}</td>
+                            <td class="num fw-semibold">{{ (it.quantity * it.unit_price)|currency }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="panel-body border-top">
+                <div class="ms-auto" style="max-width: 320px;">
+                    <div class="summary-row"><span>Subtotal</span><span>{{ order.subtotal|currency }}</span></div>
+                    <div class="summary-row">
+                        <span>Delivery charge</span>
+                        {% if order.delivery_charge == 0 %}<span class="free">Free</span>{% else %}<span>{{ order.delivery_charge|currency }}</span>{% endif %}
+                    </div>
+                    <hr class="summary-divider">
+                    <div class="summary-total"><span>Grand total</span><span class="amount">{{ order.total_amount|currency }}</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="admin-customer-heading">
+            <div class="panel-head">
+                <h2 class="panel-title" id="admin-customer-heading">Customer and delivery</h2>
+            </div>
+            <div class="panel-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="inv-label fs-78 text-muted-2 fw-bold text-uppercase mb-1" style="letter-spacing: .05em;">Customer</div>
+                        <div class="fw-semibold">{{ order.full_name }}</div>
+                        <div class="fs-88 text-muted-2">{{ order.email }}</div>
+                        {% if order.phone %}<div class="fs-88 text-muted-2">{{ order.phone }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <div class="fs-78 text-muted-2 fw-bold text-uppercase mb-1" style="letter-spacing: .05em;">Delivery address</div>
+                        <div class="fs-88">{{ order.delivery_address }}</div>
+                        <div class="fs-88 text-muted-2"><i class="bi bi-telephone me-1" aria-hidden="true"></i> {{ order.delivery_phone }}</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="panel mb-4" aria-labelledby="status-update-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="status-update-heading">Update status</h2>
+                    <p class="panel-sub">Current status: {{ order.order_status }}</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                {% if allowed_next %}
+                <form method="post" action="{{ url_for('admin.order_update_status') }}"
+                      data-confirm="Change the status of order #{{ order.order_id }}? Cancelling returns items to stock and sets the payment to Cancelled. This cannot be undone.">
                     <input type="hidden" name="order_id" value="{{ order.order_id }}">
-                    <select name="status" class="form-select mb-2">
-                        {% for s in ['Pending','Confirmed','Shipped','Delivered','Cancelled'] %}
-                        <option value="{{ s }}" {% if order.order_status==s %}selected{% endif %}>{{ s }}</option>
+                    <label class="form-label" for="nextStatus">Move order to</label>
+                    <select id="nextStatus" name="status" class="form-select mb-3" required>
+                        {% for s in allowed_next %}
+                        <option value="{{ s }}">{{ s }}</option>
                         {% endfor %}
                     </select>
-                    <button class="btn btn-primary w-100" type="submit">Update</button>
+                    <button class="btn btn-primary w-100" type="submit">Update status</button>
                 </form>
+                <p class="summary-note"><i class="bi bi-info-circle" aria-hidden="true"></i> Cancelling returns items to stock and marks the payment Cancelled. Marking an order Delivered changes a Pending Cash on Delivery payment to Paid.</p>
+                {% else %}
+                <p class="fs-88 text-muted-2 mb-0">
+                    {% if order.order_status == 'Cancelled' %}
+                    This order is cancelled. No further status changes are possible.
+                    {% else %}
+                    This order is delivered. No further status changes are possible.
+                    {% endif %}
+                </p>
+                {% endif %}
             </div>
-        </div>
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <h6>Delivery Address</h6>
-                <p class="mb-1">{{ order.delivery_address }}</p>
-                <p class="mb-0">Phone: {{ order.delivery_phone }}</p>
+        </section>
+
+        <section class="panel" aria-labelledby="admin-payment-heading">
+            <div class="panel-head">
+                <h2 class="panel-title" id="admin-payment-heading">Payment</h2>
             </div>
-        </div>
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Payment</h6>
-                <p class="mb-1">Method: {{ payment.payment_method }}</p>
-                <p class="mb-1">Status: {{ payment.payment_status }}</p>
-                <p class="mb-0">Amount: Rs. {{ '%.2f'|format(payment.amount) }}</p>
+            <div class="panel-body">
+                {% if payment %}
+                <ul class="detail-meta" style="border-top: 0;">
+                    <li><span class="label">Method</span><span class="value">{{ payment.payment_method }}</span></li>
+                    <li><span class="label">Status</span><span class="value"><span class="pill pill-{{ payment.payment_status|lower }}">{{ payment.payment_status }}</span></span></li>
+                    <li><span class="label">Amount</span><span class="value">{{ payment.amount|currency }}</span></li>
+                    <li><span class="label">Payment date</span><span class="value">{{ payment.payment_date|datetime_fmt if payment.payment_date else '—' }}</span></li>
+                </ul>
+                {% else %}
+                <p class="fs-88 text-muted-2 mb-0">No payment record found for this order.</p>
+                {% endif %}
             </div>
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

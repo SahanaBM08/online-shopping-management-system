@@ -2,56 +2,136 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Invoice #{{ order.order_id }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice INV-{{ '%05d'|format(order.order_id) }} — ShopSphere</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; padding: 24px; }
-        @media print { .no-print { display: none; } }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #F8FAFC; color: #111827; margin: 0; padding: 24px 16px; font-size: 14px; line-height: 1.5; }
+        .invoice-actions { max-width: 840px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid #E5E7EB; color: #374151; background: #fff; cursor: pointer; font-family: inherit; }
+        .btn:hover { background: #F3F4F6; }
+        .btn-primary { background: #4338CA; border-color: #4338CA; color: #fff; }
+        .btn-primary:hover { background: #312E81; }
+        .invoice-sheet { max-width: 840px; margin: 0 auto; background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 36px 40px; }
+        .invoice-top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid #111827; padding-bottom: 20px; margin-bottom: 24px; }
+        .inv-brand { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: #111827; }
+        .inv-brand span { color: #4338CA; }
+        .inv-brand-sub { font-size: 12px; color: #6B7280; margin-top: 4px; line-height: 1.5; }
+        .inv-title { font-size: 24px; font-weight: 800; letter-spacing: 0.04em; color: #312E81; text-align: right; }
+        .inv-top-right { text-align: right; font-size: 13px; }
+        .inv-meta-grid { display: grid; grid-template-columns: 1.1fr 1.1fr 1fr; gap: 18px; margin-bottom: 24px; }
+        .inv-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #6B7280; font-weight: 700; margin-bottom: 5px; }
+        .inv-meta-grid div { font-size: 12.5px; color: #374151; line-height: 1.55; }
+        .inv-meta-grid .strong { font-weight: 700; color: #111827; font-size: 13.5px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B7280; background: #F9FAFB; padding: 9px 10px; border-bottom: 1px solid #E5E7EB; font-weight: 700; }
+        td { padding: 10px; border-bottom: 1px solid #E5E7EB; vertical-align: top; }
+        .num { text-align: right; white-space: nowrap; }
+        .totals { margin-left: auto; width: 290px; margin-top: 14px; }
+        .tot-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13.5px; color: #374151; gap: 16px; }
+        .tot-grand { border-top: 1px solid #E5E7EB; margin-top: 6px; padding-top: 10px; font-weight: 800; font-size: 15px; color: #111827; }
+        .inv-foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid #E5E7EB; font-size: 12px; color: #6B7280; line-height: 1.65; }
+        .inv-foot strong { color: #374151; }
+        .status { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+        .status-paid, .status-delivered { background: #DCFCE7; color: #166534; }
+        .status-pending { background: #FEF3C7; color: #92400E; }
+        .status-cancelled, .status-failed { background: #FEE2E2; color: #991B1B; }
+        .status-confirmed, .status-shipped { background: #E0F2FE; color: #075985; }
+        @media (max-width: 640px) {
+            .invoice-sheet { padding: 22px 18px; }
+            .inv-meta-grid { grid-template-columns: 1fr; gap: 12px; }
+            .inv-title { text-align: left; }
+            .inv-top-right { text-align: left; }
+            table { font-size: 12.5px; }
+            th, td { padding: 8px 6px; }
+            .totals { width: 100%; }
+        }
+        @media print {
+            body { background: #fff; padding: 0; }
+            .invoice-actions { display: none !important; }
+            .invoice-sheet { border: 0; border-radius: 0; padding: 8px 0; max-width: none; }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>ShopSphere</h2>
-            <div class="text-end">
-                <h4>Invoice</h4>
-                <small>#{{ order.order_id }}</small>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-6">
-                <strong>Bill To:</strong><br>
-                {{ user.full_name }}<br>
-                {{ order.delivery_address }}<br>
-                Phone: {{ order.delivery_phone }}
-            </div>
-            <div class="col-6 text-end">
-                <strong>Order Date:</strong> {{ order.order_date }}<br>
-                <strong>Payment:</strong> {{ order.payment_method }} ({{ order.payment_status }})
-            </div>
-        </div>
-        <table class="table table-bordered">
-            <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
-            <tbody>
-            {% for it in items %}
-            <tr>
-                <td>{{ it.product_name }}</td>
-                <td>{{ it.quantity }}</td>
-                <td>Rs. {{ '%.2f'|format(it.unit_price) }}</td>
-                <td>Rs. {{ '%.2f'|format(it.quantity * it.unit_price) }}</td>
-            </tr>
-            {% endfor %}
-            </tbody>
-            <tfoot>
-                <tr><td colspan="3" class="text-end">Subtotal</td><td>Rs. {{ '%.2f'|format(order.subtotal) }}</td></tr>
-                <tr><td colspan="3" class="text-end">Delivery</td><td>Rs. {{ '%.2f'|format(order.delivery_charge) }}</td></tr>
-                <tr><td colspan="3" class="text-end"><strong>Grand Total</strong></td><td><strong>Rs. {{ '%.2f'|format(order.total_amount) }}</strong></td></tr>
-            </tfoot>
-        </table>
-        <div class="no-print mt-3">
-            <button onclick="window.print()" class="btn btn-primary">Print</button>
-            <a href="{{ url_for('customer.order_detail', order_id=order.order_id) }}" class="btn btn-outline-secondary">Back</a>
-        </div>
+    <div class="invoice-actions">
+        <a class="btn" href="{{ url_for('customer.order_detail', order_id=order.order_id) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to order</a>
+        <button class="btn btn-primary" type="button" onclick="window.print()"><i class="bi bi-printer" aria-hidden="true"></i> Print or save as PDF</button>
     </div>
+
+    <main class="invoice-sheet">
+        <div class="invoice-top">
+            <div>
+                <div class="inv-brand">Shop<span>Sphere</span></div>
+                <div class="inv-brand-sub">Online Shopping Management System<br>Academic DBMS mini-project</div>
+            </div>
+            <div class="inv-top-right">
+                <div class="inv-title">INVOICE</div>
+                <div style="margin-top: 6px;">Invoice no: <strong>INV-{{ '%05d'|format(order.order_id) }}</strong></div>
+                <div>Order no: <strong>#{{ order.order_id }}</strong></div>
+            </div>
+        </div>
+
+        <div class="inv-meta-grid">
+            <div>
+                <div class="inv-label">Billed to</div>
+                <div class="strong">{{ user.full_name }}</div>
+                <div>{{ user.email }}{% if user.phone %}<br>Phone: {{ user.phone }}{% endif %}</div>
+            </div>
+            <div>
+                <div class="inv-label">Delivery address</div>
+                <div>{{ order.delivery_address }}<br>Phone: {{ order.delivery_phone }}</div>
+            </div>
+            <div>
+                <div class="inv-label">Order &amp; payment</div>
+                <div>
+                    Date: {{ order.order_date|datetime_fmt }}<br>
+                    Order status: <span class="status status-{{ order.order_status|lower }}">{{ order.order_status }}</span><br>
+                    {% if order.payment_method %}Payment: {{ order.payment_method }}{% if order.payment_status %} <span class="status status-{{ order.payment_status|lower }}">{{ order.payment_status }}</span>{% endif %}{% else %}Payment: —{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Product</th>
+                    <th scope="col" class="num">Qty</th>
+                    <th scope="col" class="num">Unit price</th>
+                    <th scope="col" class="num">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for it in items %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ it.product_name }}</td>
+                    <td class="num">{{ it.quantity }}</td>
+                    <td class="num">{{ it.unit_price|currency }}</td>
+                    <td class="num">{{ (it.quantity * it.unit_price)|currency }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div class="tot-row"><span>Subtotal</span><span>{{ order.subtotal|currency }}</span></div>
+            <div class="tot-row">
+                <span>Delivery charge</span>
+                {% if order.delivery_charge == 0 %}<span>Free</span>{% else %}<span>{{ order.delivery_charge|currency }}</span>{% endif %}
+            </div>
+            <div class="tot-row tot-grand"><span>Grand total</span><span>{{ order.total_amount|currency }}</span></div>
+        </div>
+
+        <div class="inv-foot">
+            <strong>Payment note:</strong> Cash on Delivery orders are marked Paid when the order is delivered. Simulated online payments are marked Paid when the order is placed. Cancelled orders have their payment status set to Cancelled.<br>
+            This is a computer-generated invoice for the ShopSphere academic project. It is not a tax invoice.
+        </div>
+    </main>
 </body>
 </html>

@@ -1,127 +1,232 @@
 {% extends 'admin/base_admin.html' %}
-{% block title %}Reports - Admin{% endblock %}
+{% block title %}Sales reports{% endblock %}
 {% block content %}
-<h3 class="mb-3">Sales Reports</h3>
-<form method="get" class="row g-2 mb-3">
-    <div class="col-md-3">
-        <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+<div class="admin-page-head">
+    <div>
+        <h1>Sales reports</h1>
+        <p>Summary for the selected date range. Cancelled orders are excluded from order value and revenue figures.</p>
     </div>
-    <div class="col-md-3">
-        <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
-    </div>
-    <div class="col-md-3">
-        <button class="btn btn-primary w-100" type="submit">Filter</button>
-    </div>
-    <div class="col-md-3">
-        <a href="{{ url_for('admin.reports_export') }}" class="btn btn-outline-success w-100">Export CSV</a>
+    <a class="btn btn-primary btn-sm" href="{{ url_for('admin.reports_export', date_from=date_from, date_to=date_to) }}">
+        <i class="bi bi-download" aria-hidden="true"></i> Export CSV
+    </a>
+</div>
+
+<form method="get" action="{{ url_for('admin.reports') }}" class="toolbar-card">
+    <div class="filter-bar">
+        <div class="filter-field">
+            <label for="repFrom">From date</label>
+            <input id="repFrom" type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from }}">
+        </div>
+        <div class="filter-field">
+            <label for="repTo">To date</label>
+            <input id="repTo" type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to }}">
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm" type="submit">Apply filters</button>
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.reports') }}">Clear</a>
+        </div>
+        <div class="ms-auto align-self-center">
+            {% if date_from or date_to %}
+            <span class="chip">Showing {{ date_from or 'start' }} to {{ date_to or 'today' }}</span>
+            {% else %}
+            <span class="chip chip-clear">Showing all dates</span>
+            {% endif %}
+        </div>
     </div>
 </form>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-6">
-        <div class="kpi-card"><div class="label">Total Revenue (non-cancelled)</div><div class="value">Rs. {{ '%.2f'|format(total_revenue) }}</div></div>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+    <div class="col">
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-indigo"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Order value</div>
+                <div class="kpi-value">{{ summary.order_value|currency }}</div>
+                <div class="kpi-note">Non-cancelled orders in range</div>
+            </div>
+        </div>
     </div>
-    <div class="col-md-6">
-        <div class="kpi-card"><div class="label">Total Orders (non-cancelled)</div><div class="value">{{ total_orders }}</div></div>
+    <div class="col">
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-sky"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Orders</div>
+                <div class="kpi-value">{{ summary.orders }}</div>
+                <div class="kpi-note">Non-cancelled orders in range</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-green"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Collected payments</div>
+                <div class="kpi-value">{{ summary.collected|currency }}</div>
+                <div class="kpi-note">Paid payments in range</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-amber"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Pending payments</div>
+                <div class="kpi-value">{{ summary.pending|currency }}</div>
+                <div class="kpi-note">Pending payments in range</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="panel h-100" aria-labelledby="daily-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="daily-heading">Daily sales</h2>
+                    <p class="panel-sub">Non-cancelled orders in the selected range</p>
+                </div>
+            </div>
+            {% if daily %}
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead><tr><th scope="col">Date</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Revenue</th></tr></thead>
+                    <tbody>
+                        {% for d in daily %}
+                        <tr><td>{{ d.d|date_fmt }}</td><td class="num">{{ d.orders }}</td><td class="num fw-semibold">{{ d.revenue|currency }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="panel-body"><p class="fs-88 text-muted-2 mb-0">No sales in this date range.</p></div>
+            {% endif %}
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="panel h-100" aria-labelledby="monthly-rep-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="monthly-rep-heading">Monthly sales — {{ year }}</h2>
+                    <p class="panel-sub">Full calendar year {{ year }}, independent of the date filter</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead><tr><th scope="col">Month</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Revenue</th></tr></thead>
+                    <tbody>
+                        {% for m in monthly %}
+                        <tr>
+                            <td>{{ m.month_name }}</td>
+                            <td class="num">{{ m.total_orders }}</td>
+                            <td class="num fw-semibold">{{ m.total_revenue|currency }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <section class="panel h-100" aria-labelledby="catrep-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="catrep-heading">Category-wise sales</h2>
+                    <p class="panel-sub">Units and revenue by category in the selected range</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead><tr><th scope="col">Category</th><th scope="col" class="num">Units sold</th><th scope="col" class="num">Revenue</th></tr></thead>
+                    <tbody>
+                        {% for c in cat_sales %}
+                        <tr><td class="fw-semibold">{{ c.category_name }}</td><td class="num">{{ c.qty }}</td><td class="num fw-semibold">{{ c.revenue|currency }}</td></tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted-2">No data.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="panel h-100" aria-labelledby="toprep-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="toprep-heading">Top selling products</h2>
+                    <p class="panel-sub">Top 10 products by units sold in the selected range</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead><tr><th scope="col">Product</th><th scope="col" class="num">Units sold</th><th scope="col" class="num">Revenue</th></tr></thead>
+                    <tbody>
+                        {% for t in top %}
+                        <tr><td class="fw-semibold">{{ t.product_name }}</td><td class="num">{{ t.sold }}</td><td class="num fw-semibold">{{ t.revenue|currency }}</td></tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted-2">No data.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </div>
 
 <div class="row g-4">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Daily Sales</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>Date</th><th>Orders</th><th>Revenue</th></tr></thead>
+    <div class="col-lg-5">
+        <section class="panel h-100" aria-labelledby="dist-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="dist-heading">Order status distribution</h2>
+                    <p class="panel-sub">All orders in the selected range</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead><tr><th scope="col">Status</th><th scope="col" class="num">Orders</th></tr></thead>
                     <tbody>
-                    {% for d in daily %}
-                    <tr><td>{{ d.d }}</td><td>{{ d.orders }}</td><td>Rs. {{ '%.2f'|format(d.revenue) }}</td></tr>
-                    {% endfor %}
+                        {% for s in status_dist %}
+                        <tr><td><span class="pill pill-{{ s.order_status|lower }}">{{ s.order_status }}</span></td><td class="num fw-semibold">{{ s.c }}</td></tr>
+                        {% else %}
+                        <tr><td colspan="2" class="text-muted-2">No orders in this range.</td></tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
     </div>
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Monthly Sales</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>Month</th><th>Orders</th><th>Revenue</th></tr></thead>
+    <div class="col-lg-7">
+        <section class="panel h-100" aria-labelledby="custrep-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="custrep-heading">Customer purchase summary</h2>
+                    <p class="panel-sub">Spend on non-cancelled orders in the selected range</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead><tr><th scope="col">Customer</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Spent</th></tr></thead>
                     <tbody>
-                    {% for m in monthly %}
-                    <tr><td>{{ m.month_name }}</td><td>{{ m.total_orders }}</td><td>Rs. {{ '%.2f'|format(m.total_revenue) }}</td></tr>
-                    {% endfor %}
+                        {% for c in cust_summary %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ c.full_name }}</div>
+                                <div class="fs-78 text-muted-2">{{ c.email }}</div>
+                            </td>
+                            <td class="num">{{ c.orders }}</td>
+                            <td class="num fw-semibold">{{ c.spent|currency }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted-2">No customers yet.</td></tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
-</div>
-
-<div class="row g-4 mt-2">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Category-wise Sales</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>Category</th><th>Qty</th><th>Revenue</th></tr></thead>
-                    <tbody>
-                    {% for c in cat_sales %}
-                    <tr><td>{{ c.category_name }}</td><td>{{ c.qty }}</td><td>Rs. {{ '%.2f'|format(c.revenue) }}</td></tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Top Selling Products</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>Product</th><th>Sold</th><th>Revenue</th></tr></thead>
-                    <tbody>
-                    {% for t in top %}
-                    <tr><td>{{ t.product_name }}</td><td>{{ t.sold }}</td><td>Rs. {{ '%.2f'|format(t.revenue) }}</td></tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row g-4 mt-2">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Order Status Distribution</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>Status</th><th>Count</th></tr></thead>
-                    <tbody>
-                    {% for s in status_dist %}
-                    <tr><td>{{ s.order_status }}</td><td>{{ s.c }}</td></tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Customer Purchase Summary</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>Customer</th><th>Orders</th><th>Spent</th></tr></thead>
-                    <tbody>
-                    {% for c in cust_summary %}
-                    <tr><td>{{ c.full_name }}</td><td>{{ c.orders }}</td><td>Rs. {{ '%.2f'|format(c.spent) }}</td></tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

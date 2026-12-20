@@ -1,47 +1,96 @@
 {% extends 'admin/base_admin.html' %}
-{% block title %}Orders - Admin{% endblock %}
+{% block title %}Orders{% endblock %}
 {% block content %}
-<h3 class="mb-3">Orders</h3>
-<form method="get" class="row g-2 mb-3">
-    <div class="col-md-3">
-        <input type="text" name="q" class="form-control" placeholder="Order ID or customer" value="{{ search }}">
+<div class="admin-page-head">
+    <div>
+        <h1>Orders</h1>
+        <p>{{ orders|length }} order{{ '' if orders|length == 1 else 's' }} in this view. Open an order to change its status.</p>
     </div>
-    <div class="col-md-2">
-        <select name="status" class="form-select">
-            <option value="">All status</option>
-            {% for s in ['Pending','Confirmed','Shipped','Delivered','Cancelled'] %}
-            <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div class="col-md-2">
-        <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
-    </div>
-    <div class="col-md-2">
-        <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
-    </div>
-    <div class="col-md-3">
-        <button class="btn btn-primary w-100" type="submit">Filter</button>
+</div>
+
+<form method="get" action="{{ url_for('admin.orders') }}" class="toolbar-card">
+    <div class="filter-bar">
+        <div class="filter-field" style="flex: 1 1 200px;">
+            <label for="ordSearch">Order ID or customer</label>
+            <input id="ordSearch" type="search" name="q" class="form-control form-control-sm" placeholder="e.g. 4 or Priya" value="{{ search }}">
+        </div>
+        <div class="filter-field">
+            <label for="ordStatus">Order status</label>
+            <select id="ordStatus" name="status" class="form-select form-select-sm">
+                <option value="">All statuses</option>
+                {% for s in ['Pending', 'Confirmed', 'Shipped', 'Delivered', 'Cancelled'] %}
+                <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="ordFrom">From date</label>
+            <input id="ordFrom" type="date" name="date_from" class="form-control form-control-sm" value="{{ date_from }}">
+        </div>
+        <div class="filter-field">
+            <label for="ordTo">To date</label>
+            <input id="ordTo" type="date" name="date_to" class="form-control form-control-sm" value="{{ date_to }}">
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary btn-sm" type="submit">Filter</button>
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.orders') }}">Reset</a>
+        </div>
     </div>
 </form>
-<div class="card border-0 shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead><tr><th>ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+
+<section class="panel" aria-label="Order list">
+    {% if orders %}
+    <div class="table-wrap">
+        <table class="table table-clean">
+            <thead>
+                <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Items</th>
+                    <th scope="col" class="num">Total</th>
+                    <th scope="col">Payment</th>
+                    <th scope="col">Order status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
             <tbody>
-            {% for o in orders %}
-            <tr>
-                <td>#{{ o.order_id }}</td>
-                <td>{{ o.full_name }}</td>
-                <td>{{ o.order_date }}</td>
-                <td>Rs. {{ '%.2f'|format(o.total_amount) }}</td>
-                <td>{{ o.payment_method }}<br><small>{{ o.payment_status }}</small></td>
-                <td><span class="badge-status status-{{ o.order_status }}">{{ o.order_status }}</span></td>
-                <td><a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
-            </tr>
-            {% endfor %}
+                {% for o in orders %}
+                <tr>
+                    <td><span class="order-ref">#{{ o.order_id }}</span></td>
+                    <td>
+                        <div class="fw-semibold">{{ o.full_name }}</div>
+                        <div class="fs-78 text-muted-2">{{ o.email }}</div>
+                    </td>
+                    <td class="text-nowrap">{{ o.order_date|datetime_fmt }}</td>
+                    <td style="max-width: 220px;">
+                        <span class="fs-78 text-muted-2">
+                            {% for it in o['items'] %}{{ it.product_name }} × {{ it.quantity }}{% if not loop.last %}, {% endif %}{% endfor %}
+                        </span>
+                    </td>
+                    <td class="num fw-semibold">{{ o.total_amount|currency }}</td>
+                    <td>
+                        {% if o.payment_status %}
+                        <span class="pill pill-{{ o.payment_status|lower }}">{{ o.payment_status }}</span>
+                        <div class="fs-78 text-muted-2 mt-1">{{ o.payment_method }}</div>
+                        {% else %}<span class="text-muted-2">—</span>{% endif %}
+                    </td>
+                    <td><span class="pill pill-{{ o.order_status|lower }}">{{ o.order_status }}</span></td>
+                    <td class="num"><a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}" class="btn btn-outline-secondary btn-sm">View</a></td>
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
-</div>
+    {% else %}
+    <div class="panel-body">
+        <div class="empty-state">
+            <div class="empty-icon"><i class="bi bi-receipt" aria-hidden="true"></i></div>
+            <h3>No orders match these filters</h3>
+            <p>Try a different order ID, customer name, status or date range.</p>
+            <a href="{{ url_for('admin.orders') }}" class="btn btn-primary btn-sm">Clear filters</a>
+        </div>
+    </div>
+    {% endif %}
+</section>
 {% endblock %}

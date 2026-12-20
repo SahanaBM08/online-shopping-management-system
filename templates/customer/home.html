@@ -1,81 +1,122 @@
 {% extends 'base.html' %}
-{% block title %}ShopSphere - Home{% endblock %}
+{% block title %}ShopSphere — Everyday essentials, thoughtfully picked{% endblock %}
 {% block content %}
-<!-- Hero -->
-<div class="hero mb-4">
-    <div class="row align-items-center">
-        <div class="col-md-7">
-            <h1>Shop Smarter,<br>Live Better</h1>
-            <p class="lead">Discover thousands of products at unbeatable prices. Fast delivery, easy returns.</p>
-            <a href="{{ url_for('customer.products') }}" class="btn btn-light btn-lg">Shop Now</a>
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <span class="eyebrow">Curated everyday essentials</span>
+        <h1 class="hero-title" id="hero-title">Thoughtful picks for work, home and play.</h1>
+        <p class="hero-text">Shop {{ stats.products }} products across {{ stats.categories }} categories — from electronics and fashion to books, homeware and fitness gear. Clear prices, live stock counts and order tracking on every purchase.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('customer.products') }}" class="btn btn-primary btn-lg">Shop all products <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a href="#categories" class="btn btn-outline-primary btn-lg">Browse categories</a>
         </div>
-        <div class="col-md-5 text-center d-none d-md-block">
-            <i class="bi bi-bag-heart" style="font-size:140px; opacity:.3;"></i>
+        <ul class="hero-trust">
+            <li><i class="bi bi-truck" aria-hidden="true"></i> Free delivery over ₹500</li>
+            <li><i class="bi bi-cash-coin" aria-hidden="true"></i> Cash on Delivery</li>
+            <li><i class="bi bi-credit-card" aria-hidden="true"></i> Simulated online payment</li>
+        </ul>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+        {% set hero_items = featured[:4] if featured|length >= 4 else latest[:4] %}
+        {% for p in hero_items %}
+        <div class="hero-tile hero-tile-{{ loop.index }}">
+            <img src="{{ p.image_path or '/static/images/placeholder.jpg' }}" alt="" loading="eager" onerror="this.onerror=null;this.src='/static/images/placeholder.jpg'">
         </div>
+        {% endfor %}
+        {% if hero_items %}
+        <div class="hero-tag">
+            <span class="hero-tag-label">Featured</span>
+            <span class="hero-tag-name">{{ hero_items[0].product_name }}</span>
+            <span class="hero-tag-price">{{ hero_items[0].selling_price|currency }}</span>
+        </div>
+        {% endif %}
     </div>
-</div>
+</section>
 
-<!-- Service highlights -->
-<div class="row g-3 mb-4">
-    <div class="col-md-4">
-        <div class="kpi-card text-center"><i class="bi bi-shield-check text-primary fs-3"></i><h6 class="mt-2">Secure Shopping</h6><small class="text-muted">Your data is safe with us</small></div>
+<section class="section" aria-labelledby="cat-heading">
+    <div class="section-head">
+        <div>
+            <h2 class="section-title" id="cat-heading">Shop by category</h2>
+            <p class="section-sub">Six focused collections to help you find things faster.</p>
+        </div>
+        <a href="{{ url_for('customer.products') }}" class="section-link">View all products <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
     </div>
-    <div class="col-md-4">
-        <div class="kpi-card text-center"><i class="bi bi-truck text-primary fs-3"></i><h6 class="mt-2">Fast Delivery</h6><small class="text-muted">Quick delivery to your door</small></div>
-    </div>
-    <div class="col-md-4">
-        <div class="kpi-card text-center"><i class="bi bi-arrow-return-left text-primary fs-3"></i><h6 class="mt-2">Easy Returns</h6><small class="text-muted">Hassle-free returns</small></div>
-    </div>
-</div>
-
-<!-- Categories -->
-<h4 class="mb-3">Shop by Category</h4>
-<div class="row g-3 mb-4">
-    {% for c in categories %}
-    <div class="col-6 col-md-2">
-        <a href="{{ url_for('customer.products', category=c.category_id) }}" class="text-decoration-none">
-            <div class="kpi-card text-center">
-                <i class="bi bi-grid text-primary fs-4"></i>
-                <div class="small mt-1 fw-semibold">{{ c.category_name }}</div>
-            </div>
+    <div class="category-grid" id="categories">
+        {% for c in categories %}
+        <a class="category-card" href="{{ url_for('customer.products', category=c.category_id) }}">
+            <span class="category-icon"><i class="bi {{ category_icon(c.category_name) }}" aria-hidden="true"></i></span>
+            <span class="category-name">{{ c.category_name }}</span>
+            <span class="category-count">{{ c.product_count }} product{{ '' if c.product_count == 1 else 's' }}</span>
         </a>
+        {% endfor %}
     </div>
-    {% endfor %}
-</div>
+</section>
 
-<!-- Featured -->
-<h4 class="mb-3">Featured Products</h4>
-<div class="row g-3 mb-4">
-    {% for p in featured %}
-    {% include 'customer/_product_card.html' %}
-    {% else %}
-    <div class="empty-state"><p>No featured products yet.</p></div>
-    {% endfor %}
-</div>
+<section class="section" aria-labelledby="featured-heading">
+    <div class="section-head">
+        <div>
+            <h2 class="section-title" id="featured-heading">Featured products</h2>
+            <p class="section-sub">Customer favourites marked by our team.</p>
+        </div>
+        <a href="{{ url_for('customer.products') }}" class="section-link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+        {% for p in featured %}
+        {% include 'customer/_product_card.html' %}
+        {% else %}
+        <div class="col-12"><div class="empty-state"><h3>No featured products yet</h3><p>Check back soon for hand-picked favourites.</p></div></div>
+        {% endfor %}
+    </div>
+</section>
 
-<!-- Latest -->
-<h4 class="mb-3">Latest Arrivals</h4>
-<div class="row g-3 mb-4">
-    {% for p in latest %}
-    {% include 'customer/_product_card.html' %}
-    {% endfor %}
-</div>
+<section class="section" aria-labelledby="latest-heading">
+    <div class="section-head">
+        <div>
+            <h2 class="section-title" id="latest-heading">Latest arrivals</h2>
+            <p class="section-sub">Newly added products across our categories.</p>
+        </div>
+        <a href="{{ url_for('customer.products', sort='latest') }}" class="section-link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+        {% for p in latest %}
+        {% include 'customer/_product_card.html' %}
+        {% else %}
+        <div class="col-12"><div class="empty-state"><h3>No new arrivals right now</h3><p>Browse all products to see the full catalogue.</p></div></div>
+        {% endfor %}
+    </div>
+</section>
 
-<!-- Best selling -->
-<h4 class="mb-3">Best Selling</h4>
-<div class="row g-3 mb-4">
-    {% for p in best %}
-    {% include 'customer/_product_card.html' %}
-    {% endfor %}
-</div>
+<section class="section" aria-labelledby="best-heading">
+    <div class="section-head">
+        <div>
+            <h2 class="section-title" id="best-heading">Best sellers</h2>
+            <p class="section-sub">Ranked by units sold in non-cancelled orders.</p>
+        </div>
+        <a href="{{ url_for('customer.products', sort='popular') }}" class="section-link">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+        {% for p in best %}
+        {% include 'customer/_product_card.html' %}
+        {% else %}
+        <div class="col-12"><div class="empty-state"><h3>No sales data yet</h3><p>Best sellers will appear after the first orders.</p></div></div>
+        {% endfor %}
+    </div>
+</section>
 
-<!-- Offers -->
 {% if offers %}
-<h4 class="mb-3">Special Offers</h4>
-<div class="row g-3 mb-4">
-    {% for p in offers %}
-    {% include 'customer/_product_card.html' %}
-    {% endfor %}
-</div>
+<section class="section" aria-labelledby="offers-heading">
+    <div class="section-head">
+        <div>
+            <h2 class="section-title" id="offers-heading">Special offers</h2>
+            <p class="section-sub">Biggest savings in the catalogue right now.</p>
+        </div>
+        <a href="{{ url_for('customer.products', sort='discount') }}" class="section-link">View all offers <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+        {% for p in offers %}
+        {% include 'customer/_product_card.html' %}
+        {% endfor %}
+    </div>
+</section>
 {% endif %}
 {% endblock %}

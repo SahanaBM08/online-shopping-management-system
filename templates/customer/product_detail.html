@@ -1,62 +1,106 @@
 {% extends 'base.html' %}
-{% block title %}{{ product.product_name }} - ShopSphere{% endblock %}
+{% block title %}{{ product.product_name }} — ShopSphere{% endblock %}
 {% block content %}
-<div class="row g-4">
-    <div class="col-md-5">
-        <div class="card border-0 shadow-sm">
-            <img src="{{ product.image_path }}" class="img-fluid" alt="{{ product.product_name }}" onerror="this.src='/static/images/placeholder.jpg'">
-        </div>
-    </div>
-    <div class="col-md-7">
-        <h3>{{ product.product_name }}</h3>
-        <p class="text-muted">{{ product.category_name }}</p>
-        <div class="mb-3">
-            <span class="price fs-3">Rs. {{ '%.2f'|format(product.selling_price) }}</span>
-            {% if product.original_price and product.original_price > product.selling_price %}
-            <span class="price-old fs-5">Rs. {{ '%.2f'|format(product.original_price) }}</span>
-            <span class="discount">{{ ((1 - product.selling_price/product.original_price)*100)|round|int }}% off</span>
-            {% endif %}
-        </div>
-        <p>{{ product.description }}</p>
-        <p><strong>Stock:</strong>
-            {% if product.stock_quantity > 5 %}<span class="badge bg-success">In Stock ({{ product.stock_quantity }})</span>
-            {% elif product.stock_quantity > 0 %}<span class="badge bg-warning text-dark">Low Stock ({{ product.stock_quantity }})</span>
-            {% else %}<span class="badge bg-danger">Out of Stock</span>{% endif %}
-        </p>
-        {% if product.stock_quantity > 0 %}
-        <form method="post" action="{{ url_for('customer.cart_add') }}" class="row g-2 align-items-center mb-3">
-            <input type="hidden" name="product_id" value="{{ product.product_id }}">
-            <div class="col-auto">
-                <label class="form-label">Qty</label>
-                <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ product.stock_quantity }}" style="width:90px;">
-            </div>
-            <div class="col-auto align-self-end">
-                <button class="btn btn-primary" type="submit"><i class="bi bi-cart-plus"></i> Add to Cart</button>
-            </div>
-        </form>
-        <form method="post" action="{{ url_for('customer.cart_add') }}" class="d-inline">
-            <input type="hidden" name="product_id" value="{{ product.product_id }}">
-            <input type="hidden" name="quantity" value="1">
-            <input type="hidden" name="next" value="{{ url_for('customer.checkout') }}">
-            <button class="btn btn-success" type="submit">Buy Now</button>
-        </form>
-        {% endif %}
-        {% if session.get('user_id') %}
-        <form method="post" action="{{ url_for('customer.wishlist_toggle') }}" class="d-inline ms-2">
-            <input type="hidden" name="product_id" value="{{ product.product_id }}">
-            <input type="hidden" name="next" value="{{ request.path }}">
-            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-heart"></i> Wishlist</button>
-        </form>
-        {% endif %}
-    </div>
-</div>
+<div class="page">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.products', category=product.category_id) }}">{{ product.category_name }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.product_name }}</li>
+        </ol>
+    </nav>
 
-{% if related %}
-<h4 class="mt-5 mb-3">Related Products</h4>
-<div class="row g-3">
-    {% for p in related %}
-    {% include 'customer/_product_card.html' %}
-    {% endfor %}
+    <div class="detail-grid">
+        <div class="detail-media">
+            <img src="{{ product.image_path or '/static/images/placeholder.jpg' }}" alt="{{ product.product_name }}" onerror="this.onerror=null;this.src='/static/images/placeholder.jpg'">
+        </div>
+
+        <div class="detail-info">
+            <a class="eyebrow text-decoration-none" href="{{ url_for('customer.products', category=product.category_id) }}">{{ product.category_name }}</a>
+            <h1>{{ product.product_name }}</h1>
+
+            <div class="detail-price">
+                <span class="now">{{ product.selling_price|currency }}</span>
+                {% if product.original_price and product.original_price > product.selling_price %}
+                <span class="old">{{ product.original_price|currency }}</span>
+                <span class="save">Save {{ (product.original_price - product.selling_price)|currency }}</span>
+                {% endif %}
+            </div>
+
+            <div class="mb-3">
+                {% if product.stock_quantity > 5 %}
+                <span class="stock-pill in">In stock</span>
+                {% elif product.stock_quantity > 0 %}
+                <span class="stock-pill low">Low stock — only {{ product.stock_quantity }} left</span>
+                {% else %}
+                <span class="stock-pill out">Out of stock</span>
+                {% endif %}
+            </div>
+
+            <p class="detail-desc">{{ product.description }}</p>
+
+            {% if product.stock_quantity > 0 %}
+            <div class="detail-buy">
+                <form method="post" action="{{ url_for('customer.cart_add') }}" class="d-flex gap-2 align-items-center flex-wrap">
+                    <input type="hidden" name="product_id" value="{{ product.product_id }}">
+                    <input type="hidden" name="next" value="{{ url_for('customer.cart') }}">
+                    <div class="stepper" data-qty role="group" aria-label="Quantity">
+                        <button type="button" data-step="-1" aria-label="Decrease quantity"><i class="bi bi-dash" aria-hidden="true"></i></button>
+                        <label class="visually-hidden" for="qtyInput">Quantity</label>
+                        <input id="qtyInput" type="number" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}">
+                        <button type="button" data-step="1" aria-label="Increase quantity"><i class="bi bi-plus" aria-hidden="true"></i></button>
+                    </div>
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-bag-plus" aria-hidden="true"></i> Add to cart
+                    </button>
+                </form>
+                <form method="post" action="{{ url_for('customer.cart_add') }}">
+                    <input type="hidden" name="product_id" value="{{ product.product_id }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <input type="hidden" name="next" value="{{ url_for('customer.checkout') }}">
+                    <button class="btn btn-outline-primary" type="submit">Buy now</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="detail-buy">
+                <button class="btn btn-outline-secondary" type="button" disabled>Out of stock</button>
+            </div>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('customer.wishlist_toggle') }}" class="mb-4">
+                <input type="hidden" name="product_id" value="{{ product.product_id }}">
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button class="btn {{ 'btn-danger' if in_wishlist else 'btn-outline-danger' }}" type="submit">
+                    <i class="bi {{ 'bi-heart-fill' if in_wishlist else 'bi-heart' }}" aria-hidden="true"></i>
+                    {{ 'In your wishlist' if in_wishlist else 'Add to wishlist' }}
+                </button>
+            </form>
+
+            <ul class="detail-meta">
+                <li><span class="label">Category</span><span class="value"><a href="{{ url_for('customer.products', category=product.category_id) }}">{{ product.category_name }}</a></span></li>
+                <li><span class="label">Product ID</span><span class="value mono">#{{ product.product_id }}</span></li>
+                <li><span class="label">Availability</span><span class="value">{{ product.stock_quantity }} unit{{ '' if product.stock_quantity == 1 else 's' }} in stock</span></li>
+                <li><span class="label">Delivery charge</span><span class="value">₹49 below ₹500 · free above ₹500</span></li>
+                <li><span class="label">Payment options</span><span class="value">Cash on Delivery · simulated UPI / card</span></li>
+            </ul>
+        </div>
+    </div>
+
+    {% if related %}
+    <section class="section mt-5" aria-labelledby="related-heading">
+        <div class="section-head">
+            <div>
+                <h2 class="section-title" id="related-heading">More from {{ product.category_name }}</h2>
+                <p class="section-sub">Related products in the same category.</p>
+            </div>
+            <a href="{{ url_for('customer.products', category=product.category_id) }}" class="section-link">View category <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3 g-lg-4">
+            {% for p in related %}
+            {% include 'customer/_product_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
 </div>
-{% endif %}
 {% endblock %}

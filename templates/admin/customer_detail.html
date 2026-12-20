@@ -1,39 +1,85 @@
 {% extends 'admin/base_admin.html' %}
-{% block title %}Customer - Admin{% endblock %}
+{% block title %}{{ customer.full_name }}{% endblock %}
 {% block content %}
-<h3 class="mb-3">{{ customer.full_name }}</h3>
-<div class="row g-4">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <p><strong>Email:</strong> {{ customer.email }}</p>
-                <p><strong>Phone:</strong> {{ customer.phone }}</p>
-                <p><strong>Registered:</strong> {{ customer.created_at }}</p>
-            </div>
-        </div>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.customers') }}">Customers</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ customer.full_name }}</li>
+    </ol>
+</nav>
+
+<div class="admin-page-head">
+    <div>
+        <h1>{{ customer.full_name }}</h1>
+        <p>{{ customer.email }}</p>
     </div>
-    <div class="col-md-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Order History</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>ID</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+    <a href="{{ url_for('admin.customers') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to customers</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <section class="panel" aria-labelledby="customer-info-heading">
+            <div class="panel-head">
+                <h2 class="panel-title" id="customer-info-heading">Customer details</h2>
+            </div>
+            <div class="panel-body">
+                <ul class="detail-meta" style="border-top: 0;">
+                    <li><span class="label">Customer ID</span><span class="value mono">#{{ customer.user_id }}</span></li>
+                    <li><span class="label">Full name</span><span class="value">{{ customer.full_name }}</span></li>
+                    <li><span class="label">Email</span><span class="value text-break">{{ customer.email }}</span></li>
+                    <li><span class="label">Phone</span><span class="value">{{ customer.phone or '—' }}</span></li>
+                    <li><span class="label">Registered</span><span class="value">{{ customer.created_at|date_fmt }}</span></li>
+                    <li><span class="label">Role</span><span class="value"><span class="pill pill-neutral">{{ customer.role|capitalize }}</span></span></li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-8">
+        <section class="panel" aria-labelledby="customer-orders-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="customer-orders-heading">Order history</h2>
+                    <p class="panel-sub">{{ orders|length }} order{{ '' if orders|length == 1 else 's' }}</p>
+                </div>
+            </div>
+            {% if orders %}
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead>
+                        <tr>
+                            <th scope="col">Order</th>
+                            <th scope="col">Date</th>
+                            <th scope="col" class="num">Total</th>
+                            <th scope="col">Payment</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
                     <tbody>
-                    {% for o in orders %}
-                    <tr>
-                        <td>#{{ o.order_id }}</td>
-                        <td>{{ o.order_date }}</td>
-                        <td>Rs. {{ '%.2f'|format(o.total_amount) }}</td>
-                        <td><span class="badge-status status-{{ o.order_status }}">{{ o.order_status }}</span></td>
-                        <td><a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="5" class="text-muted">No orders</td></tr>
-                    {% endfor %}
+                        {% for o in orders %}
+                        <tr>
+                            <td><span class="order-ref">#{{ o.order_id }}</span></td>
+                            <td class="text-nowrap">{{ o.order_date|datetime_fmt }}</td>
+                            <td class="num fw-semibold">{{ o.total_amount|currency }}</td>
+                            <td>
+                                {% if o.payment_status %}
+                                <span class="pill pill-{{ o.payment_status|lower }}">{{ o.payment_status }}</span>
+                                {% else %}<span class="text-muted-2">—</span>{% endif %}
+                            </td>
+                            <td><span class="pill pill-{{ o.order_status|lower }}">{{ o.order_status }}</span></td>
+                            <td class="num"><a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}" class="btn btn-outline-secondary btn-sm">View</a></td>
+                        </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
-        </div>
+            {% else %}
+            <div class="panel-body">
+                <p class="fs-88 text-muted-2 mb-0">This customer has not placed any orders yet.</p>
+            </div>
+            {% endif %}
+        </section>
     </div>
 </div>
 {% endblock %}

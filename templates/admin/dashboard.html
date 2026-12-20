@@ -1,117 +1,345 @@
 {% extends 'admin/base_admin.html' %}
-{% block title %}Dashboard - Admin{% endblock %}
+{% block title %}Dashboard{% endblock %}
 {% block content %}
-<h3 class="mb-4">Dashboard</h3>
-<div class="row g-3 mb-4">
-    <div class="col-md-3">
-        <div class="kpi-card"><div class="label">Total Revenue</div><div class="value">Rs. {{ '%.2f'|format(kpis.revenue) }}</div></div>
+<div class="admin-page-head">
+    <div>
+        <h1>Dashboard</h1>
+        <p>Store performance for {{ year }}. Revenue and order-value figures exclude cancelled orders.</p>
     </div>
-    <div class="col-md-3">
-        <div class="kpi-card"><div class="label">Total Orders</div><div class="value">{{ kpis.orders }}</div></div>
+    <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-graph-up" aria-hidden="true"></i> Open sales reports
+    </a>
+</div>
+
+<section aria-label="Key performance indicators">
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-indigo"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Order value</div>
+                <div class="kpi-value">{{ kpis.order_value|currency }}</div>
+                <div class="kpi-note">Sum of order totals, cancelled orders excluded</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-sky"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Total orders</div>
+                <div class="kpi-value">{{ kpis.orders }}</div>
+                <div class="kpi-note">All orders, including cancelled</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-green"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Customers</div>
+                <div class="kpi-value">{{ kpis.customers }}</div>
+                <div class="kpi-note">Registered customer accounts</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-amber"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Active products</div>
+                <div class="kpi-value">{{ kpis.products }}</div>
+                <div class="kpi-note">Visible in the storefront</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-amber"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Pending orders</div>
+                <div class="kpi-value">{{ kpis.pending }}</div>
+                <div class="kpi-note">Waiting for store confirmation</div>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-icon bg-soft-red"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+            <div>
+                <div class="kpi-label">Low stock items</div>
+                <div class="kpi-value">{{ kpis.lowstock }}</div>
+                <div class="kpi-note">Active products with 5 units or fewer</div>
+            </div>
+        </div>
     </div>
-    <div class="col-md-3">
-        <div class="kpi-card"><div class="label">Total Customers</div><div class="value">{{ kpis.customers }}</div></div>
+</section>
+
+<section aria-label="Payment reconciliation" class="mb-1">
+    <h2 class="visually-hidden">Payment reconciliation</h2>
+    <div class="recon-grid">
+        <div class="recon-card">
+            <span class="recon-icon bg-soft-green"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+            <div>
+                <div class="recon-label">Collected payments</div>
+                <div class="recon-value">{{ kpis.collected|currency }}</div>
+                <div class="recon-sub">Payments with status Paid</div>
+            </div>
+        </div>
+        <div class="recon-card">
+            <span class="recon-icon bg-soft-amber"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div>
+                <div class="recon-label">Pending payments</div>
+                <div class="recon-value">{{ kpis.pending_payments|currency }}</div>
+                <div class="recon-sub">Mostly Cash on Delivery orders</div>
+            </div>
+        </div>
+        <div class="recon-card">
+            <span class="recon-icon bg-soft-red"><i class="bi bi-x-circle" aria-hidden="true"></i></span>
+            <div>
+                <div class="recon-label">Cancelled orders</div>
+                <div class="recon-value">{{ kpis.cancelled_value|currency }}</div>
+                <div class="recon-sub">{{ kpis.cancelled_orders }} cancelled order{{ '' if kpis.cancelled_orders == 1 else 's' }} excluded from order value</div>
+            </div>
+        </div>
     </div>
-    <div class="col-md-3">
-        <div class="kpi-card"><div class="label">Total Products</div><div class="value">{{ kpis.products }}</div></div>
+</section>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <section class="panel h-100" aria-labelledby="monthly-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="monthly-heading">Monthly sales — {{ year }}</h2>
+                    <p class="panel-sub">Revenue from non-cancelled orders for each month</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="chart-wrap">
+                    <canvas id="monthlyChart" role="img" aria-label="Bar chart of monthly revenue for {{ year }}"></canvas>
+                </div>
+            </div>
+        </section>
     </div>
-    <div class="col-md-3">
-        <div class="kpi-card"><div class="label">Pending Orders</div><div class="value">{{ kpis.pending }}</div></div>
-    </div>
-    <div class="col-md-3">
-        <div class="kpi-card"><div class="label">Low Stock Products</div><div class="value">{{ kpis.lowstock }}</div></div>
+    <div class="col-xl-4">
+        <section class="panel h-100" aria-labelledby="status-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="status-heading">Orders by status</h2>
+                    <p class="panel-sub">All orders grouped by current status</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="chart-wrap chart-wrap-sm">
+                    <canvas id="statusChart" role="img" aria-label="Doughnut chart of orders by status"></canvas>
+                </div>
+                {% set status_colors = ['#F59E0B', '#3B82F6', '#4338CA', '#15803D', '#DC2626'] %}
+                <ul class="chart-legend">
+                    {% for label in status_labels %}
+                    <li><span class="legend-dot" style="background: {{ status_colors[loop.index0] }};"></span> {{ label }} <strong class="ms-auto">{{ status_values[loop.index0] }}</strong></li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
     </div>
 </div>
 
 <div class="row g-4 mb-4">
-    <div class="col-md-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Monthly Sales (2026)</h6>
-                <canvas id="monthlyChart" height="120"></canvas>
+    <div class="col-lg-6">
+        <section class="panel h-100" aria-labelledby="top-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="top-heading">Top selling products</h2>
+                    <p class="panel-sub">Ranked by units sold in non-cancelled orders</p>
+                </div>
             </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Orders by Status</h6>
-                <canvas id="statusChart" height="120"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row g-4">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Top Selling Products</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>Product</th><th>Sold</th><th>Revenue</th></tr></thead>
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead>
+                        <tr><th scope="col">Product</th><th scope="col" class="num">Units sold</th><th scope="col" class="num">Revenue</th></tr>
+                    </thead>
                     <tbody>
-                    {% for p in top_products %}
-                    <tr><td>{{ p.product_name }}</td><td>{{ p.sold }}</td><td>Rs. {{ '%.2f'|format(p.revenue) }}</td></tr>
-                    {% endfor %}
+                        {% for p in top_products %}
+                        <tr>
+                            <td class="fw-semibold">{{ p.product_name }}</td>
+                            <td class="num">{{ p.sold }}</td>
+                            <td class="num fw-semibold">{{ p.revenue|currency }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted-2">No sales data yet.</td></tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
     </div>
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Low Stock Alerts</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>Product</th><th>Stock</th></tr></thead>
+    <div class="col-lg-6">
+        <section class="panel h-100" aria-labelledby="low-heading">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="low-heading">Low stock alerts</h2>
+                    <p class="panel-sub">Active products with 5 units or fewer</p>
+                </div>
+                <a href="{{ url_for('admin.inventory') }}" class="section-link">Manage inventory <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="table-wrap">
+                <table class="table table-clean">
+                    <thead>
+                        <tr><th scope="col">Product</th><th scope="col" class="num">Stock</th><th scope="col">Status</th></tr>
+                    </thead>
                     <tbody>
-                    {% for p in low_list %}
-                    <tr><td>{{ p.product_name }}</td><td><span class="badge bg-danger">{{ p.stock_quantity }}</span></td></tr>
-                    {% else %}
-                    <tr><td colspan="2" class="text-muted">No low stock items</td></tr>
-                    {% endfor %}
+                        {% for p in low_list %}
+                        <tr>
+                            <td class="fw-semibold">{{ p.product_name }}</td>
+                            <td class="num">{{ p.stock_quantity }}</td>
+                            <td>
+                                {% if p.stock_quantity <= 0 %}
+                                <span class="pill pill-danger">Out of stock</span>
+                                {% else %}
+                                <span class="pill pill-pending">Low stock</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted-2">No low-stock products right now.</td></tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
-        </div>
+        </section>
     </div>
 </div>
 
-<div class="card border-0 shadow-sm mt-4">
-    <div class="card-body">
-        <h6>Recent Orders</h6>
-        <table class="table table-sm">
-            <thead><tr><th>ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr></thead>
+<section class="panel" aria-labelledby="recent-heading">
+    <div class="panel-head">
+        <div>
+            <h2 class="panel-title" id="recent-heading">Recent orders</h2>
+            <p class="panel-sub">Latest 8 orders across all statuses</p>
+        </div>
+        <a href="{{ url_for('admin.orders') }}" class="section-link">View all orders <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="table-wrap">
+        <table class="table table-clean">
+            <thead>
+                <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Customer</th>
+                    <th scope="col">Date</th>
+                    <th scope="col" class="num">Total</th>
+                    <th scope="col">Payment</th>
+                    <th scope="col">Order status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
             <tbody>
-            {% for o in recent %}
-            <tr>
-                <td>#{{ o.order_id }}</td>
-                <td>{{ o.full_name }}</td>
-                <td>{{ o.order_date }}</td>
-                <td>Rs. {{ '%.2f'|format(o.total_amount) }}</td>
-                <td><span class="badge-status status-{{ o.order_status }}">{{ o.order_status }}</span></td>
-                <td><a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}" class="btn btn-outline-primary btn-sm">View</a></td>
-            </tr>
-            {% endfor %}
+                {% for o in recent %}
+                <tr>
+                    <td><span class="order-ref">#{{ o.order_id }}</span></td>
+                    <td class="fw-semibold">{{ o.full_name }}</td>
+                    <td class="text-nowrap">{{ o.order_date|date_fmt }}</td>
+                    <td class="num fw-semibold">{{ o.total_amount|currency }}</td>
+                    <td>
+                        {% if o.payment_status %}
+                        <span class="pill pill-{{ o.payment_status|lower }}">{{ o.payment_status }}</span>
+                        <div class="fs-78 text-muted-2 mt-1">{{ o.payment_method }}</div>
+                        {% else %}<span class="text-muted-2">—</span>{% endif %}
+                    </td>
+                    <td><span class="pill pill-{{ o.order_status|lower }}">{{ o.order_status }}</span></td>
+                    <td class="num"><a href="{{ url_for('admin.order_detail', order_id=o.order_id) }}" class="btn btn-outline-secondary btn-sm">View</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-muted-2">No orders yet.</td></tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
-</div>
+</section>
+{% endblock %}
 
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-const monthlyLabels = [{% for m in monthly %}"{{ m.month_name }}"{% if not loop.last %},{% endif %}{% endfor %}];
-const monthlyData = [{% for m in monthly %}{{ m.total_revenue }}{% if not loop.last %},{% endif %}{% endfor %}];
-new Chart(document.getElementById('monthlyChart'), {
-    type: 'bar',
-    data: { labels: monthlyLabels, datasets: [{ label: 'Revenue', data: monthlyData, backgroundColor: '#4F46E5' }] },
-    options: { responsive: true, plugins: { legend: { display: false } } }
-});
-const statusLabels = {{ status_map.keys()|list|tojson }};
-const statusData = {{ status_map.values()|list|tojson }};
-new Chart(document.getElementById('statusChart'), {
-    type: 'doughnut',
-    data: { labels: statusLabels, datasets: [{ data: statusData, backgroundColor: ['#F59E0B','#3B82F6','#6366F1','#16A34A','#DC2626'] }] },
-    options: { responsive: true }
-});
+(function () {
+    if (typeof Chart === 'undefined') return;
+    Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+    Chart.defaults.color = '#6B7280';
+    Chart.defaults.font.size = 12;
+
+    var monthlyLabels = {{ monthly|map(attribute='month_name')|list|tojson }};
+    var monthlyRevenue = {{ monthly|map(attribute='total_revenue')|list|tojson }};
+    var monthlyOrders = {{ monthly|map(attribute='total_orders')|list|tojson }};
+
+    var monthlyCanvas = document.getElementById('monthlyChart');
+    if (monthlyCanvas) {
+        new Chart(monthlyCanvas, {
+            type: 'bar',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: 'Revenue',
+                    data: monthlyRevenue,
+                    backgroundColor: '#4338CA',
+                    hoverBackgroundColor: '#312E81',
+                    borderRadius: 6,
+                    maxBarThickness: 34
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                return 'Revenue: ₹' + Number(ctx.parsed.y).toLocaleString('en-IN');
+                            },
+                            afterLabel: function (ctx) {
+                                var n = monthlyOrders[ctx.dataIndex] || 0;
+                                return 'Orders: ' + n;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#E5E7EB' },
+                        ticks: {
+                            callback: function (value) {
+                                if (value >= 1000) return '₹' + (value / 1000) + 'k';
+                                return '₹' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    var statusLabels = {{ status_labels|tojson }};
+    var statusValues = {{ status_values|tojson }};
+    var statusCanvas = document.getElementById('statusChart');
+    if (statusCanvas) {
+        new Chart(statusCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusValues,
+                    backgroundColor: ['#F59E0B', '#3B82F6', '#4338CA', '#15803D', '#DC2626'],
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                var n = ctx.parsed || 0;
+                                return ctx.label + ': ' + n + ' order' + (n === 1 ? '' : 's');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+})();
 </script>
 {% endblock %}

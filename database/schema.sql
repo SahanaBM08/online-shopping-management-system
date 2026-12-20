@@ -210,12 +210,12 @@ SELECT
     c.category_name,
     p.selling_price,
     p.stock_quantity,
-    COALESCE(SUM(oi.quantity), 0) AS total_sold,
-    COALESCE(SUM(oi.quantity * oi.unit_price), 0) AS total_revenue
+    COALESCE(SUM(CASE WHEN o.order_status <> 'Cancelled' THEN oi.quantity ELSE 0 END), 0) AS total_sold,
+    COALESCE(SUM(CASE WHEN o.order_status <> 'Cancelled' THEN oi.quantity * oi.unit_price ELSE 0 END), 0) AS total_revenue
 FROM products p
 LEFT JOIN categories c ON p.category_id = c.category_id
 LEFT JOIN order_items oi ON p.product_id = oi.product_id
-LEFT JOIN orders o ON oi.order_id = o.order_id AND o.order_status <> 'Cancelled'
+LEFT JOIN orders o ON oi.order_id = o.order_id
 GROUP BY p.product_id, p.product_name, c.category_name, p.selling_price, p.stock_quantity;
 
 -- ============================================================

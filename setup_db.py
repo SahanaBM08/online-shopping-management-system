@@ -126,7 +126,12 @@ def execute_sql_script(cursor, filepath, delimiter=';'):
         lines2 = [l for l in s.splitlines() if l.strip() and not l.strip().startswith('--')]
         if not lines2:
             continue
-        # skip CREATE DATABASE / USE when running inside selected DB context as needed
+        # The script connects to DB_NAME directly, so skip the hard-coded
+        # CREATE DATABASE / USE statements in schema.sql. This keeps the setup
+        # script usable with any DB_NAME (including a separate test database).
+        upper = s.lstrip().upper()
+        if upper.startswith('CREATE DATABASE') or upper.startswith('USE '):
+            continue
         run_statement(cursor, s, label=os.path.basename(filepath))
 
 
@@ -198,42 +203,42 @@ def seed_data(cursor, conn):
     )
 
     products = [
-        (1,1,'Wireless Bluetooth Headphones','Premium over-ear headphones with noise cancellation and 30hr battery.',3999.00,2799.00,24,'/static/images/products/cat1.jpg',1,1),
-        (2,1,'Smartphone 6.5 inch','Android smartphone with 128GB storage and 48MP camera.',18999.00,15999.00,14,'/static/images/products/cat1.jpg',1,1),
-        (3,1,'Laptop 15.6 inch','Intel i5, 8GB RAM, 512GB SSD, Windows 11.',54999.00,47999.00,8,'/static/images/products/cat1.jpg',1,1),
-        (4,1,'Smart Watch Pro','Fitness tracking, heart rate monitor, waterproof.',4999.00,3499.00,20,'/static/images/products/cat1.jpg',0,1),
-        (5,1,'Wireless Mouse','Ergonomic wireless mouse with USB receiver.',999.00,699.00,39,'/static/images/products/cat1.jpg',0,1),
-        (6,1,'USB-C Fast Charger','25W fast charging adapter with cable.',1299.00,899.00,2,'/static/images/products/cat1.jpg',0,1),
-        (7,2,'Men Cotton T-Shirt','Comfortable 100% cotton t-shirt.',799.00,499.00,49,'/static/images/products/cat2.jpg',1,1),
-        (8,2,'Women Denim Jeans','Slim fit stretchable denim jeans.',2499.00,1799.00,29,'/static/images/products/cat2.jpg',0,1),
-        (9,2,'Running Shoes','Lightweight running shoes with cushioned sole.',3499.00,2599.00,11,'/static/images/products/cat2.jpg',1,1),
-        (10,2,'Formal Shirt','Classic formal shirt for office wear.',1999.00,1399.00,25,'/static/images/products/cat2.jpg',0,1),
-        (11,2,'Winter Jacket','Warm padded winter jacket.',4999.00,3799.00,1,'/static/images/products/cat2.jpg',0,1),
-        (12,2,'Sports Cap','Adjustable sports cap.',599.00,399.00,60,'/static/images/products/cat2.jpg',0,1),
-        (13,3,'Non-Stick Cookware Set','5-piece non-stick cookware set.',3999.00,2999.00,18,'/static/images/products/cat3.jpg',1,1),
-        (14,3,'Electric Kettle','1.5L stainless steel electric kettle.',1499.00,1099.00,22,'/static/images/products/cat3.jpg',0,1),
-        (15,3,'Bed Sheet Set','Cotton double bed sheet with 2 pillow covers.',1999.00,1499.00,16,'/static/images/products/cat3.jpg',0,1),
-        (16,3,'Wall Clock','Modern wooden wall clock 12 inch.',1299.00,899.00,10,'/static/images/products/cat3.jpg',0,1),
-        (17,3,'LED Table Lamp','Adjustable LED desk lamp with touch control.',1799.00,1299.00,5,'/static/images/products/cat3.jpg',0,1),
-        (18,3,'Vacuum Cleaner','Compact handheld vacuum cleaner.',5999.00,4499.00,3,'/static/images/products/cat3.jpg',0,1),
-        (19,4,'Programming in Python','Beginner to advanced Python programming book.',699.00,549.00,35,'/static/images/products/cat4.jpg',1,1),
-        (20,4,'Data Structures Book','Comprehensive data structures and algorithms.',799.00,649.00,27,'/static/images/products/cat4.jpg',0,1),
-        (21,4,'Notebook Pack','Pack of 5 ruled notebooks 200 pages.',499.00,349.00,45,'/static/images/products/cat4.jpg',0,1),
-        (22,4,'Pen Set','Premium ballpoint pen set of 10.',299.00,199.00,80,'/static/images/products/cat4.jpg',0,1),
-        (23,4,'Desk Organizer','Wooden desk organizer with compartments.',899.00,699.00,14,'/static/images/products/cat4.jpg',0,1),
-        (24,4,'Scientific Calculator','Advanced scientific calculator.',1199.00,949.00,20,'/static/images/products/cat4.jpg',0,1),
-        (25,5,'Yoga Mat','Non-slip yoga mat 6mm thick.',1299.00,899.00,25,'/static/images/products/cat5.jpg',1,1),
-        (26,5,'Dumbbell Set','Adjustable dumbbell set 10kg.',2499.00,1899.00,10,'/static/images/products/cat5.jpg',0,1),
-        (27,5,'Cricket Bat','Kashmir willow cricket bat.',2999.00,2299.00,7,'/static/images/products/cat5.jpg',0,1),
-        (28,5,'Football','Size 5 professional football.',1499.00,1099.00,15,'/static/images/products/cat5.jpg',0,1),
-        (29,5,'Skipping Rope','Speed skipping rope with counter.',499.00,349.00,30,'/static/images/products/cat5.jpg',0,1),
-        (30,5,'Resistance Bands','Set of 5 resistance bands.',999.00,699.00,2,'/static/images/products/cat5.jpg',0,1),
-        (31,6,'Leather Wallet','Genuine leather bifold wallet.',1499.00,999.00,19,'/static/images/products/cat6.jpg',1,1),
-        (32,6,'Analog Watch','Classic analog wrist watch.',2999.00,2199.00,12,'/static/images/products/cat6.jpg',0,1),
-        (33,6,'Sunglasses','UV protected polarized sunglasses.',1999.00,1399.00,18,'/static/images/products/cat6.jpg',0,1),
-        (34,6,'Backpack','30L travel backpack with laptop compartment.',2499.00,1799.00,14,'/static/images/products/cat6.jpg',0,1),
-        (35,6,'Belt','Reversible leather belt.',999.00,699.00,25,'/static/images/products/cat6.jpg',0,1),
-        (36,6,'Earrings Set','Fashion jewellery earrings set.',799.00,499.00,30,'/static/images/products/cat6.jpg',0,1),
+        (1,1,'Wireless Bluetooth Headphones','Over-ear wireless headphones with soft cushioned earcups, an adjustable headband and built-in controls for music and calls.',3999.00,2799.00,24,'/static/images/products/headphones.jpg',1,1),
+        (2,1,'Smartphone 6.5 inch','Android smartphone with a 6.5-inch display, 128GB storage and a 48MP camera.',18999.00,15999.00,14,'/static/images/products/smartphone.jpg',1,1),
+        (3,1,'Laptop 15.6 inch','15.6-inch laptop with an Intel Core i5 processor, 8GB RAM, 512GB SSD and Windows 11.',54999.00,47999.00,8,'/static/images/products/laptop.jpg',1,1),
+        (4,1,'Smart Watch Pro','Smart watch with fitness tracking, heart-rate monitoring and a water-resistant square case.',4999.00,3499.00,20,'/static/images/products/smartwatch.jpg',0,1),
+        (5,1,'Wireless Mouse','Compact wireless mouse with a sculpted grip and a USB receiver for plug-and-play use.',999.00,699.00,39,'/static/images/products/wireless-mouse.jpg',0,1),
+        (6,1,'USB-C Fast Charger','25W USB-C fast charging adapter with a charging cable.',1299.00,899.00,2,'/static/images/products/usb-c-charger.jpg',0,1),
+        (7,2,'Men Cotton T-Shirt','Everyday crew-neck t-shirt made from soft 100% cotton.',799.00,499.00,49,'/static/images/products/men-cotton-tshirt.jpg',1,1),
+        (8,2,'Women Denim Jeans','Slim-fit denim jeans with stretchable fabric for all-day comfort.',2499.00,1799.00,29,'/static/images/products/women-denim-jeans.jpg',0,1),
+        (9,2,'Running Shoes','Lightweight running shoes with a breathable mesh upper and cushioned sole.',3499.00,2599.00,11,'/static/images/products/running-shoes.jpg',1,1),
+        (10,2,'Formal Shirt','Classic long-sleeve formal shirt for office and occasion wear.',1999.00,1399.00,25,'/static/images/products/formal-shirt.jpg',0,1),
+        (11,2,'Winter Jacket','Warm padded winter jacket with a high collar and front zip.',4999.00,3799.00,1,'/static/images/products/winter-jacket.jpg',0,1),
+        (12,2,'Sports Cap','Adjustable sports cap with a curved brim and breathable panels.',599.00,399.00,60,'/static/images/products/sports-cap.jpg',0,1),
+        (13,3,'Non-Stick Cookware Set','5-piece non-stick cookware set with frying pans and saucepans for everyday cooking.',3999.00,2999.00,18,'/static/images/products/cookware-set.jpg',1,1),
+        (14,3,'Electric Kettle','1.5-litre stainless steel electric kettle with a heat-resistant handle.',1499.00,1099.00,22,'/static/images/products/electric-kettle.jpg',0,1),
+        (15,3,'Bed Sheet Set','Cotton double bed sheet set with two matching pillow covers.',1999.00,1499.00,16,'/static/images/products/bed-sheet-set.jpg',0,1),
+        (16,3,'Wall Clock','Modern wooden wall clock, 12 inch, with a clean round dial.',1299.00,899.00,10,'/static/images/products/wall-clock.jpg',0,1),
+        (17,3,'LED Table Lamp','Adjustable LED table lamp with touch control and a folding neck.',1799.00,1299.00,5,'/static/images/products/table-lamp.jpg',0,1),
+        (18,3,'Vacuum Cleaner','Compact handheld vacuum cleaner for quick cleaning of home and car interiors.',5999.00,4499.00,3,'/static/images/products/vacuum-cleaner.jpg',0,1),
+        (19,4,'Programming in Python','Beginner-to-advanced Python programming book covering core concepts and practical projects.',699.00,549.00,35,'/static/images/products/python-book.jpg',1,1),
+        (20,4,'Data Structures Book','Comprehensive guide to data structures and algorithms with clear explanations and examples.',799.00,649.00,27,'/static/images/products/data-structures-book.jpg',0,1),
+        (21,4,'Notebook Pack','Pack of five 200-page ruled spiral notebooks in assorted colours.',499.00,349.00,45,'/static/images/products/notebook-pack.jpg',0,1),
+        (22,4,'Pen Set','Premium ballpoint pen set of ten pens for office and study use.',299.00,199.00,80,'/static/images/products/pen-set.jpg',0,1),
+        (23,4,'Desk Organizer','Wooden desk organizer with compartments for pens, notes and small supplies.',899.00,699.00,14,'/static/images/products/desk-organizer.jpg',0,1),
+        (24,4,'Scientific Calculator','Advanced scientific calculator with a large display and a wide range of functions.',1199.00,949.00,20,'/static/images/products/scientific-calculator.jpg',0,1),
+        (25,5,'Yoga Mat','Non-slip yoga mat, 6 mm thick, with a carry strap.',1299.00,899.00,25,'/static/images/products/yoga-mat.jpg',1,1),
+        (26,5,'Dumbbell Set','Pair of hex dumbbells (10 kg total) for home strength workouts.',2499.00,1899.00,10,'/static/images/products/dumbbell-set.jpg',0,1),
+        (27,5,'Cricket Bat','Kashmir willow cricket bat with a natural wood finish and comfortable grip.',2999.00,2299.00,7,'/static/images/products/cricket-bat.jpg',0,1),
+        (28,5,'Football','Size 5 football with durable stitched panels for training and matches.',1499.00,1099.00,15,'/static/images/products/football.jpg',0,1),
+        (29,5,'Skipping Rope','Speed skipping rope with foam handles and an adjustable cable.',499.00,349.00,30,'/static/images/products/skipping-rope.jpg',0,1),
+        (30,5,'Resistance Bands','Set of five resistance bands in graduated resistance levels.',999.00,699.00,2,'/static/images/products/resistance-bands.jpg',0,1),
+        (31,6,'Leather Wallet','Genuine leather bifold wallet with card slots and a note compartment.',1499.00,999.00,19,'/static/images/products/leather-wallet.jpg',1,1),
+        (32,6,'Analog Watch','Classic analog wrist watch with a leather strap and a clean dial.',2999.00,2199.00,12,'/static/images/products/analog-watch.jpg',0,1),
+        (33,6,'Sunglasses','Polarised UV-protected sunglasses with a classic wayfarer-style frame.',1999.00,1399.00,18,'/static/images/products/sunglasses.jpg',0,1),
+        (34,6,'Backpack','30-litre travel backpack with a padded laptop compartment and front pocket.',2499.00,1799.00,14,'/static/images/products/backpack.jpg',0,1),
+        (35,6,'Belt','Reversible leather belt with a metal buckle.',999.00,699.00,25,'/static/images/products/belt.jpg',0,1),
+        (36,6,'Earrings Set','Fashion jewellery earrings set with elegant drop designs and a gold-tone finish.',799.00,499.00,30,'/static/images/products/earrings-set.jpg',0,1),
     ]
     cursor.executemany(
         "INSERT INTO products (product_id, category_id, product_name, description, original_price, "

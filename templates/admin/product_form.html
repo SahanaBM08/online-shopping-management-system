@@ -1,58 +1,77 @@
 {% extends 'admin/base_admin.html' %}
-{% block title %}{{ 'Edit' if mode=='edit' else 'Add' }} Product - Admin{% endblock %}
+{% block title %}{{ 'Edit product' if mode == 'edit' else 'Add product' }}{% endblock %}
 {% block content %}
-<h3 class="mb-3">{{ 'Edit' if mode=='edit' else 'Add' }} Product</h3>
-<form method="post" enctype="multipart/form-data" class="card border-0 shadow-sm p-4">
-    <div class="row g-3">
-        <div class="col-md-6">
-            <label class="form-label">Product Name</label>
-            <input type="text" name="product_name" class="form-control" value="{{ product.product_name if product.get('product_name') is not none else (product.get('product_name') if product is mapping else '') }}" required>
-        </div>
-        <div class="col-md-6">
-            <label class="form-label">Category</label>
-            <select name="category_id" class="form-select" required>
-                {% for c in categories %}
-                <option value="{{ c.category_id }}" {% if product.get('category_id') == c.category_id %}selected{% endif %}>{{ c.category_name }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="col-12">
-            <label class="form-label">Description</label>
-            <textarea name="description" class="form-control" rows="3">{{ product.description if product.get('description') is not none else '' }}</textarea>
-        </div>
-        <div class="col-md-4">
-            <label class="form-label">Original Price</label>
-            <input type="number" step="0.01" name="original_price" class="form-control" value="{{ product.original_price if product.get('original_price') is not none else '' }}" required>
-        </div>
-        <div class="col-md-4">
-            <label class="form-label">Selling Price</label>
-            <input type="number" step="0.01" name="selling_price" class="form-control" value="{{ product.selling_price if product.get('selling_price') is not none else '' }}" required>
-        </div>
-        <div class="col-md-4">
-            <label class="form-label">Stock Quantity</label>
-            <input type="number" name="stock_quantity" class="form-control" value="{{ product.stock_quantity if product.get('stock_quantity') is not none else 0 }}" required>
-        </div>
-        <div class="col-md-6">
-            <label class="form-label">Product Image</label>
-            <input type="file" name="image" class="form-control" accept="image/*">
-            {% if product.get('image_path') %}<small class="text-muted">Current: {{ product.image_path }}</small>{% endif %}
-        </div>
-        <div class="col-md-3">
-            <div class="form-check mt-4">
-                <input type="checkbox" name="is_featured" class="form-check-input" id="feat" {% if product.get('is_featured') %}checked{% endif %}>
-                <label class="form-check-label" for="feat">Featured</label>
+<div class="admin-page-head">
+    <div>
+        <h1>{{ 'Edit product' if mode == 'edit' else 'Add product' }}</h1>
+        <p>{% if mode == 'edit' %}Update the details, price, stock or image.{% else %}Create a new product for the storefront.{% endif %}</p>
+    </div>
+    <a href="{{ url_for('admin.products') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to products</a>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="panel">
+    <div class="panel-body">
+        <div class="row g-3">
+            <div class="col-md-7">
+                <label class="form-label" for="pName">Product name</label>
+                <input id="pName" type="text" name="product_name" class="form-control" value="{{ product.get('product_name') or '' }}" required maxlength="150">
             </div>
-        </div>
-        <div class="col-md-3">
-            <div class="form-check mt-4">
-                <input type="checkbox" name="is_active" value="1" class="form-check-input" id="act" {% if product.get('is_active', True) %}checked{% endif %}>
-                <label class="form-check-label" for="act">Active</label>
+            <div class="col-md-5">
+                <label class="form-label" for="pCategory">Category</label>
+                <select id="pCategory" name="category_id" class="form-select" required>
+                    {% for c in categories %}
+                    <option value="{{ c.category_id }}" {% if product.get('category_id')|string == c.category_id|string %}selected{% endif %}>{{ c.category_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="pDesc">Description</label>
+                <textarea id="pDesc" name="description" class="form-control" rows="4" maxlength="2000" placeholder="Describe the product, its materials and key features.">{{ product.get('description') or '' }}</textarea>
+                <div class="form-text">Optional. Up to 2000 characters. Shown on the product page and used in search.</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="pOriginal">Original price (₹)</label>
+                <input id="pOriginal" type="number" step="0.01" min="0" name="original_price" class="form-control" value="{{ product.get('original_price') if product.get('original_price') is not none else '' }}" required>
+                <div class="form-text">Used to show discounts when higher than the selling price.</div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="pSelling">Selling price (₹)</label>
+                <input id="pSelling" type="number" step="0.01" min="0" name="selling_price" class="form-control" value="{{ product.get('selling_price') if product.get('selling_price') is not none else '' }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="pStock">Stock quantity</label>
+                <input id="pStock" type="number" min="0" step="1" name="stock_quantity" class="form-control" value="{{ product.get('stock_quantity') if product.get('stock_quantity') is not none else 0 }}" required>
+                <div class="form-text">5 or fewer counts as low stock.</div>
+            </div>
+            <div class="col-md-7">
+                <label class="form-label" for="pImage">Product image</label>
+                <input id="pImage" type="file" name="image" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif">
+                <div class="form-text">JPG, PNG, GIF or WEBP. The file is checked to make sure it is a real image. Leave empty to keep the current image.</div>
+            </div>
+            <div class="col-md-5">
+                <span class="form-label d-block">Current image</span>
+                <div class="d-flex align-items-center gap-3">
+                    <img class="thumb-lg" src="{{ product.get('image_path') or '/static/images/placeholder.jpg' }}" alt="Current product image" onerror="this.onerror=null;this.src='/static/images/placeholder.jpg'">
+                    <span class="fs-78 text-muted-2 text-break">{{ product.get('image_path') or 'Placeholder image will be used.' }}</span>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="d-flex gap-4 flex-wrap pt-1">
+                    <div class="form-check">
+                        <input type="checkbox" name="is_featured" value="1" class="form-check-input" id="pFeatured" {% if product.get('is_featured') %}checked{% endif %}>
+                        <label class="form-check-label" for="pFeatured">Featured product (shown on the home page)</label>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" name="is_active" value="1" class="form-check-input" id="pActive" {% if product.get('is_active', 1) %}checked{% endif %}>
+                        <label class="form-check-label" for="pActive">Active (visible in the storefront)</label>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-    <div class="mt-4">
-        <button class="btn btn-primary" type="submit">Save</button>
-        <a href="{{ url_for('admin.products') }}" class="btn btn-outline-secondary">Cancel</a>
+    <div class="panel-body border-top d-flex gap-2 flex-wrap">
+        <button class="btn btn-primary" type="submit">{{ 'Save changes' if mode == 'edit' else 'Create product' }}</button>
+        <a href="{{ url_for('admin.products') }}" class="btn btn-ghost">Cancel</a>
     </div>
 </form>
 {% endblock %}

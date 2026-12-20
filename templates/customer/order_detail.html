@@ -1,83 +1,149 @@
 {% extends 'base.html' %}
-{% block title %}Order #{{ order.order_id }} - ShopSphere{% endblock %}
+{% block title %}Order #{{ order.order_id }} — ShopSphere{% endblock %}
 {% block content %}
-<div class="row g-4">
-    <div class="col-md-8">
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <h5>Order #{{ order.order_id }}</h5>
-                <p class="text-muted mb-1">Placed on {{ order.order_date }}</p>
-                <span class="badge-status status-{{ order.order_status }}">{{ order.order_status }}</span>
-                <hr>
-                <h6>Items</h6>
-                <table class="table table-sm">
-                    <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead>
-                    <tbody>
-                    {% for it in items %}
-                    <tr>
-                        <td>{{ it.product_name }}</td>
-                        <td>{{ it.quantity }}</td>
-                        <td>Rs. {{ '%.2f'|format(it.unit_price) }}</td>
-                        <td>Rs. {{ '%.2f'|format(it.quantity * it.unit_price) }}</td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-                <div class="text-end">
-                    <div>Subtotal: Rs. {{ '%.2f'|format(order.subtotal) }}</div>
-                    <div>Delivery: Rs. {{ '%.2f'|format(order.delivery_charge) }}</div>
-                    <strong>Grand Total: Rs. {{ '%.2f'|format(order.total_amount) }}</strong>
-                </div>
+{% set steps = ['Pending', 'Confirmed', 'Shipped', 'Delivered'] %}
+{% set step_titles = ['Order placed', 'Order confirmed', 'Shipped', 'Delivered'] %}
+{% set step_descs = ['We received your order and recorded the payment details.', 'The store confirmed your order and prepared it for dispatch.', 'Your parcel is on the way to the delivery address.', 'Your order reached the delivery address.'] %}
+{% set current_idx = steps.index(order.order_status) if order.order_status in steps else -1 %}
+<div class="page">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.home') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('customer.orders') }}">My orders</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Order #{{ order.order_id }}</li>
+        </ol>
+    </nav>
+
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Order <span class="order-ref">#{{ order.order_id }}</span></h1>
+            <p class="page-sub">Placed on {{ order.order_date|datetime_fmt }}</p>
+            <div class="order-pills mt-2">
+                <span class="pill pill-{{ order.order_status|lower }}">{{ order.order_status }}</span>
+                {% if order.payment_status %}<span class="pill pill-{{ order.payment_status|lower }}">Payment: {{ order.payment_status }}</span>{% endif %}
             </div>
         </div>
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h6>Tracking</h6>
-                {% set steps = ['Pending','Confirmed','Shipped','Delivered'] %}
-                {% set current_idx = steps.index(order.order_status) if order.order_status in steps else -1 %}
-                <div class="timeline">
-                    {% for s in steps %}
-                    {% set i = loop.index0 %}
-                    <div class="timeline-step {% if i < current_idx %}done{% elif i == current_idx %}current{% endif %}">
-                        <div class="dot"></div>
-                        <div>
-                            <strong>{{ s }}</strong>
-                            {% if i == current_idx %}<small class="text-muted"> (current)</small>{% endif %}
-                            {% if order.order_status == 'Cancelled' %}<small class="text-danger">Order cancelled</small>{% endif %}
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% if order.order_status == 'Cancelled' %}
-                <div class="alert alert-danger mt-2">This order was cancelled.</div>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <h6>Delivery Address</h6>
-                <p class="mb-1">{{ order.delivery_address }}</p>
-                <p class="mb-0">Phone: {{ order.delivery_phone }}</p>
-            </div>
-        </div>
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <h6>Payment</h6>
-                <p class="mb-1">Method: {{ order.payment_method }}</p>
-                <p class="mb-1">Status: {{ order.payment_status }}</p>
-                <p class="mb-0">Amount: Rs. {{ '%.2f'|format(order.amount) }}</p>
-            </div>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{{ url_for('customer.invoice', order_id=order.order_id) }}" class="btn btn-outline-primary btn-sm" target="_blank">Invoice</a>
-            {% if order.order_status in ['Pending','Confirmed'] %}
-            <form method="post" action="{{ url_for('customer.cancel_order') }}" onsubmit="return confirm('Cancel this order?');">
+        <div class="order-actions">
+            <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('customer.invoice', order_id=order.order_id) }}" target="_blank" rel="noopener">
+                <i class="bi bi-receipt" aria-hidden="true"></i> View invoice
+            </a>
+            {% if order.order_status in ['Pending', 'Confirmed'] %}
+            <form method="post" action="{{ url_for('customer.cancel_order') }}"
+                  data-confirm="Cancel order #{{ order.order_id }}? Stock for its items will be returned and this cannot be undone.">
                 <input type="hidden" name="order_id" value="{{ order.order_id }}">
-                <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+                <button class="btn btn-outline-danger btn-sm" type="submit">Cancel order</button>
             </form>
             {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="panel mb-4" aria-labelledby="items-heading">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title" id="items-heading">Items in this order</h2>
+                        <p class="panel-sub">{{ items|length }} product{{ '' if items|length == 1 else 's' }}</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="table table-clean">
+                        <thead>
+                            <tr>
+                                <th scope="col">Product</th>
+                                <th scope="col" class="num">Qty</th>
+                                <th scope="col" class="num">Unit price</th>
+                                <th scope="col" class="num">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for it in items %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img class="thumb" src="{{ it.image_path or '/static/images/placeholder.jpg' }}" alt="" onerror="this.onerror=null;this.src='/static/images/placeholder.jpg'">
+                                        <span class="fw-semibold">{{ it.product_name }}</span>
+                                    </div>
+                                </td>
+                                <td class="num">{{ it.quantity }}</td>
+                                <td class="num">{{ it.unit_price|currency }}</td>
+                                <td class="num fw-semibold">{{ (it.quantity * it.unit_price)|currency }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="panel-body border-top">
+                    <div class="ms-auto" style="max-width: 320px;">
+                        <div class="summary-row"><span>Subtotal</span><span>{{ order.subtotal|currency }}</span></div>
+                        <div class="summary-row">
+                            <span>Delivery charge</span>
+                            {% if order.delivery_charge == 0 %}<span class="free">Free</span>{% else %}<span>{{ order.delivery_charge|currency }}</span>{% endif %}
+                        </div>
+                        <hr class="summary-divider">
+                        <div class="summary-total"><span>Grand total</span><span class="amount">{{ order.total_amount|currency }}</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="tracking-heading">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title" id="tracking-heading">Order tracking</h2>
+                        <p class="panel-sub">Current status: {{ order.order_status }}</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    {% if order.order_status == 'Cancelled' %}
+                    <div class="auth-alert mb-0">
+                        <i class="bi bi-x-octagon-fill" aria-hidden="true"></i>
+                        <span>This order was cancelled. Its items were returned to stock and the payment status was set to Cancelled. No delivery will be made.</span>
+                    </div>
+                    {% else %}
+                    <ol class="timeline">
+                        {% for s in steps %}
+                        {% set i = loop.index0 %}
+                        <li class="timeline-step {% if i < current_idx %}done{% elif i == current_idx %}current{% else %}upcoming{% endif %}" {% if i == current_idx %}aria-current="step"{% endif %}>
+                            <span class="timeline-dot" aria-hidden="true">{% if i < current_idx %}<i class="bi bi-check-lg"></i>{% else %}{{ loop.index }}{% endif %}</span>
+                            <h3 class="timeline-title">{{ step_titles[i] }}{% if i == current_idx %} <span class="fs-78 text-muted-2 fw-normal">— current status</span>{% endif %}</h3>
+                            <p class="timeline-desc">{{ step_descs[i] }}</p>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="panel mb-4" aria-labelledby="address-heading">
+                <div class="panel-head">
+                    <h2 class="panel-title" id="address-heading">Delivery address</h2>
+                </div>
+                <div class="panel-body">
+                    <p class="mb-2 fs-88">{{ order.delivery_address }}</p>
+                    <p class="mb-0 fs-88 text-muted-2"><i class="bi bi-telephone me-1" aria-hidden="true"></i> {{ order.delivery_phone }}</p>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="payment-heading">
+                <div class="panel-head">
+                    <h2 class="panel-title" id="payment-heading">Payment details</h2>
+                </div>
+                <div class="panel-body">
+                    <ul class="detail-meta" style="border-top: 0;">
+                        <li><span class="label">Method</span><span class="value">{{ order.payment_method or '—' }}</span></li>
+                        <li><span class="label">Status</span><span class="value">{% if order.payment_status %}<span class="pill pill-{{ order.payment_status|lower }}">{{ order.payment_status }}</span>{% else %}—{% endif %}</span></li>
+                        <li><span class="label">Amount</span><span class="value">{{ order.amount|currency if order.amount is not none else order.total_amount|currency }}</span></li>
+                        {% if order.payment_date %}
+                        <li><span class="label">Payment date</span><span class="value">{{ order.payment_date|datetime_fmt }}</span></li>
+                        {% endif %}
+                    </ul>
+                    {% if order.order_status == 'Delivered' and order.payment_status == 'Pending' %}
+                    <p class="summary-note"><i class="bi bi-info-circle" aria-hidden="true"></i> Delivered orders with Cash on Delivery are marked Paid by the store.</p>
+                    {% endif %}
+                </div>
+            </section>
         </div>
     </div>
 </div>

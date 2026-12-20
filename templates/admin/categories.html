@@ -1,48 +1,86 @@
 {% extends 'admin/base_admin.html' %}
-{% block title %}Categories - Admin{% endblock %}
+{% block title %}Categories{% endblock %}
 {% block content %}
-<h3 class="mb-3">Categories</h3>
-<div class="card border-0 shadow-sm mb-3">
-    <div class="card-body">
-        <form method="post" action="{{ url_for('admin.category_add') }}" class="row g-2">
-            <div class="col-md-4">
-                <input type="text" name="category_name" class="form-control" placeholder="Category name" required>
+<div class="admin-page-head">
+    <div>
+        <h1>Categories</h1>
+        <p>{{ categories|length }} categories. A category can be deleted only when it has no products.</p>
+    </div>
+</div>
+
+<section class="panel mb-4" aria-labelledby="add-cat-heading">
+    <div class="panel-head">
+        <div>
+            <h2 class="panel-title" id="add-cat-heading">Add a category</h2>
+            <p class="panel-sub">New categories appear in the storefront navigation and filters.</p>
+        </div>
+    </div>
+    <div class="panel-body">
+        <form method="post" action="{{ url_for('admin.category_add') }}" class="filter-bar">
+            <div class="filter-field" style="flex: 1 1 220px;">
+                <label for="newCatName">Category name</label>
+                <input id="newCatName" type="text" name="category_name" class="form-control form-control-sm" placeholder="e.g. Toys and Games" required maxlength="100">
             </div>
-            <div class="col-md-5">
-                <input type="text" name="description" class="form-control" placeholder="Description">
+            <div class="filter-field" style="flex: 2 1 320px;">
+                <label for="newCatDesc">Description</label>
+                <input id="newCatDesc" type="text" name="description" class="form-control form-control-sm" placeholder="Short description (optional)" maxlength="255">
             </div>
-            <div class="col-md-3">
-                <button class="btn btn-primary w-100" type="submit">Add Category</button>
+            <div>
+                <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add category</button>
             </div>
         </form>
     </div>
-</div>
-<div class="card border-0 shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover mb-0">
-            <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Products</th><th>Actions</th></tr></thead>
+</section>
+
+<section class="panel" aria-label="Category list">
+    <div class="table-wrap">
+        <table class="table table-clean">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" class="num">Products</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
             <tbody>
-            {% for c in categories %}
-            <tr>
-                <td>{{ c.category_id }}</td>
-                <td>
-                    <form method="post" action="{{ url_for('admin.category_edit') }}" class="d-flex gap-1">
-                        <input type="hidden" name="category_id" value="{{ c.category_id }}">
-                        <input type="text" name="category_name" value="{{ c.category_name }}" class="form-control form-control-sm">
-                </td>
-                <td><input type="text" name="description" value="{{ c.description or '' }}" class="form-control form-control-sm"></td>
-                <td>{{ c.product_count }}</td>
-                <td>
-                        <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
-                    </form>
-                    <form method="post" action="{{ url_for('admin.category_delete', category_id=c.category_id) }}" class="d-inline" onsubmit="return confirm('Delete category?');">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
+                {% for c in categories %}
+                <tr>
+                    <td class="mono text-muted-2">
+                        #{{ c.category_id }}
+                        <form id="catForm{{ c.category_id }}" method="post" action="{{ url_for('admin.category_edit') }}" class="d-none">
+                            <input type="hidden" name="category_id" value="{{ c.category_id }}">
+                        </form>
+                    </td>
+                    <td>
+                        <label class="visually-hidden" for="catName{{ c.category_id }}">Category name</label>
+                        <input id="catName{{ c.category_id }}" form="catForm{{ c.category_id }}" type="text" name="category_name" value="{{ c.category_name }}" class="form-control form-control-sm" required maxlength="100" style="min-width: 160px;">
+                    </td>
+                    <td>
+                        <label class="visually-hidden" for="catDesc{{ c.category_id }}">Description</label>
+                        <input id="catDesc{{ c.category_id }}" form="catForm{{ c.category_id }}" type="text" name="description" value="{{ c.description or '' }}" class="form-control form-control-sm" maxlength="255" style="min-width: 220px;">
+                    </td>
+                    <td class="num"><span class="filter-count" style="font-size: .78rem; padding: .15rem .55rem;">{{ c.product_count }}</span></td>
+                    <td>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <button form="catForm{{ c.category_id }}" class="btn btn-outline-primary btn-sm" type="submit">Save</button>
+                            {% if c.product_count == 0 %}
+                            <form method="post" action="{{ url_for('admin.category_delete', category_id=c.category_id) }}"
+                                  data-confirm="Delete the category “{{ c.category_name }}”? This cannot be undone.">
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                            </form>
+                            {% else %}
+                            <button class="btn btn-outline-secondary btn-sm" type="button" disabled title="Move or delete its products first">Delete</button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-muted-2">No categories yet. Add the first one above.</td></tr>
+                {% endfor %}
             </tbody>
         </table>
     </div>
-</div>
+</section>
 {% endblock %}

@@ -1,106 +1,198 @@
 {% extends 'base.html' %}
-{% block title %}Profile - ShopSphere{% endblock %}
+{% block title %}My profile — ShopSphere{% endblock %}
 {% block content %}
-<h3 class="mb-3">My Profile</h3>
-<div class="row g-4">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <h5>Personal Information</h5>
-                <form method="post">
-                    <input type="hidden" name="action" value="update_profile">
-                    <div class="mb-3">
-                        <label class="form-label">Full Name</label>
-                        <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" class="form-control" value="{{ user.email }}" disabled>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Phone</label>
-                        <input type="text" name="phone" class="form-control" value="{{ user.phone or '' }}">
-                    </div>
-                    <button class="btn btn-primary" type="submit">Update Profile</button>
-                </form>
-            </div>
+<div class="page">
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">My profile</h1>
+            <p class="page-sub">Manage your personal details, password and delivery addresses.</p>
         </div>
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h5>Change Password</h5>
-                <form method="post">
-                    <input type="hidden" name="action" value="change_password">
-                    <div class="mb-3">
-                        <label class="form-label">Current Password</label>
-                        <input type="password" name="current_password" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">New Password</label>
-                        <input type="password" name="new_password" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Confirm New Password</label>
-                        <input type="password" name="confirm_new_password" class="form-control" required>
-                    </div>
-                    <button class="btn btn-primary" type="submit">Change Password</button>
-                </form>
-            </div>
-        </div>
+        <a href="{{ url_for('customer.orders') }}" class="btn btn-outline-primary btn-sm">View my orders</a>
     </div>
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body">
-                <h5>Delivery Addresses</h5>
-                {% for a in addresses %}
-                <div class="border rounded p-2 mb-2">
-                    <div>{{ a.address_line }}, {{ a.city }}, {{ a.state }} - {{ a.pin_code }}</div>
-                    <small class="text-muted">Phone: {{ a.phone }}</small>
-                    {% if a.is_default %}<span class="badge bg-primary">Default</span>{% endif %}
-                    <form method="post" class="mt-1">
-                        <input type="hidden" name="action" value="delete_address">
-                        <input type="hidden" name="address_id" value="{{ a.address_id }}">
-                        <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <section class="panel mb-4" aria-labelledby="personal-heading">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title" id="personal-heading">Personal information</h2>
+                        <p class="panel-sub">Your name and phone number appear on orders.</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <form method="post" action="{{ url_for('customer.profile') }}">
+                        <input type="hidden" name="action" value="update_profile">
+                        <div class="mb-3">
+                            <label class="form-label" for="fullName">Full name</label>
+                            <input id="fullName" type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required maxlength="100" autocomplete="name">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="email">Email address</label>
+                            <input id="email" type="email" class="form-control" value="{{ user.email }}" disabled>
+                            <div class="form-text">Your email is used to log in and cannot be changed here.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="phone">Phone number</label>
+                            <input id="phone" type="tel" name="phone" class="form-control" value="{{ user.phone or '' }}" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" autocomplete="tel">
+                            <div class="form-text">Optional. Enter 10 digits.</div>
+                        </div>
+                        <button class="btn btn-primary" type="submit">Save changes</button>
                     </form>
                 </div>
-                {% else %}
-                <p class="text-muted">No addresses saved.</p>
-                {% endfor %}
-                <hr>
-                <h6>Add Address</h6>
-                <form method="post">
-                    <input type="hidden" name="action" value="save_address">
-                    <div class="mb-2">
-                        <input type="text" name="address_line" class="form-control form-control-sm" placeholder="Address line" required>
+            </section>
+
+            <section class="panel" aria-labelledby="password-heading">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title" id="password-heading">Change password</h2>
+                        <p class="panel-sub">Use at least 6 characters.</p>
                     </div>
-                    <div class="row g-2 mb-2">
-                        <div class="col"><input type="text" name="city" class="form-control form-control-sm" placeholder="City" required></div>
-                        <div class="col"><input type="text" name="state" class="form-control form-control-sm" placeholder="State" required></div>
-                    </div>
-                    <div class="row g-2 mb-2">
-                        <div class="col"><input type="text" name="pin_code" class="form-control form-control-sm" placeholder="PIN" required></div>
-                        <div class="col"><input type="text" name="phone" class="form-control form-control-sm" placeholder="Phone"></div>
-                    </div>
-                    <div class="form-check mb-2">
-                        <input type="checkbox" name="is_default" class="form-check-input" id="def">
-                        <label class="form-check-label small" for="def">Set as default</label>
-                    </div>
-                    <button class="btn btn-primary btn-sm" type="submit">Save Address</button>
-                </form>
-            </div>
+                </div>
+                <div class="panel-body">
+                    <form method="post" action="{{ url_for('customer.profile') }}">
+                        <input type="hidden" name="action" value="change_password">
+                        <div class="mb-3">
+                            <label class="form-label" for="currentPassword">Current password</label>
+                            <div class="password-wrap">
+                                <input id="currentPassword" type="password" name="current_password" class="form-control" required autocomplete="current-password">
+                                <button type="button" class="password-toggle" data-toggle-password="currentPassword" aria-label="Show current password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="newPassword">New password</label>
+                            <div class="password-wrap">
+                                <input id="newPassword" type="password" name="new_password" class="form-control" required minlength="6" autocomplete="new-password">
+                                <button type="button" class="password-toggle" data-toggle-password="newPassword" aria-label="Show new password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="confirmPassword">Confirm new password</label>
+                            <div class="password-wrap">
+                                <input id="confirmPassword" type="password" name="confirm_new_password" class="form-control" required minlength="6" autocomplete="new-password">
+                                <button type="button" class="password-toggle" data-toggle-password="confirmPassword" aria-label="Show confirm password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" type="submit">Update password</button>
+                    </form>
+                </div>
+            </section>
         </div>
-        <div class="card border-0 shadow-sm">
-            <div class="card-body">
-                <h5>Recent Orders</h5>
-                {% for o in orders %}
-                <div class="d-flex justify-content-between small mb-1">
-                    <span>#{{ o.order_id }} - {{ o.order_status }}</span>
-                    <span>Rs. {{ '%.2f'|format(o.total_amount) }}</span>
+
+        <div class="col-lg-7">
+            <section class="panel mb-4" aria-labelledby="addresses-heading">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title" id="addresses-heading">Delivery addresses</h2>
+                        <p class="panel-sub">{{ addresses|length }} saved address{{ '' if addresses|length == 1 else 'es' }}</p>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    {% if addresses %}
+                    <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+                        {% for a in addresses %}
+                        <div class="col">
+                            <div class="address-card {% if a.is_default %}is-default{% endif %}">
+                                <span class="address-type">
+                                    <i class="bi {{ 'bi-star-fill' if a.is_default else 'bi-geo-alt' }}" aria-hidden="true"></i>
+                                    {{ 'Default address' if a.is_default else 'Saved address' }}
+                                </span>
+                                <p class="address-text mb-1">
+                                    {{ a.address_line }}<br>
+                                    {{ a.city }}, {{ a.state }} — {{ a.pin_code }}
+                                    {% if a.phone %}<br><span class="text-muted-2">Phone: {{ a.phone }}</span>{% endif %}
+                                </p>
+                                <div class="address-actions">
+                                    <form method="post" action="{{ url_for('customer.profile') }}" data-confirm="Delete this saved address? Orders already placed keep their delivery address.">
+                                        <input type="hidden" name="action" value="delete_address">
+                                        <input type="hidden" name="address_id" value="{{ a.address_id }}">
+                                        <button class="btn btn-outline-danger btn-sm" type="submit"><i class="bi bi-trash3" aria-hidden="true"></i> Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state mb-4" style="padding: 1.75rem 1rem;">
+                        <div class="empty-icon" style="width:48px;height:48px;font-size:1.2rem;"><i class="bi bi-geo-alt" aria-hidden="true"></i></div>
+                        <h3>No saved addresses yet</h3>
+                        <p class="mb-0">Add an address below, or save one during checkout.</p>
+                    </div>
+                    {% endif %}
+
+                    <hr class="summary-divider">
+                    <h3 class="panel-title mb-3">Add a new address</h3>
+                    <form method="post" action="{{ url_for('customer.profile') }}">
+                        <input type="hidden" name="action" value="save_address">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="addrLine">Address line</label>
+                                <input id="addrLine" type="text" name="address_line" class="form-control" placeholder="House number, street and area" required maxlength="255">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="addrCity">City</label>
+                                <input id="addrCity" type="text" name="city" class="form-control" required maxlength="100">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="addrState">State</label>
+                                <input id="addrState" type="text" name="state" class="form-control" required maxlength="100">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="addrPin">PIN code</label>
+                                <input id="addrPin" type="text" name="pin_code" class="form-control" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 digits" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="addrPhone">Phone number</label>
+                                <input id="addrPhone" type="tel" name="phone" class="form-control" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits (optional)">
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_default" class="form-check-input" id="addrDefault">
+                                    <label class="form-check-label" for="addrDefault">Set as my default delivery address</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> Save address</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="recent-orders-heading">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title" id="recent-orders-heading">Recent orders</h2>
+                        <p class="panel-sub">Your last 5 orders</p>
+                    </div>
+                    <a href="{{ url_for('customer.orders') }}" class="section-link">View all orders <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+                {% if orders %}
+                <div class="table-wrap">
+                    <table class="table table-clean">
+                        <thead>
+                            <tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col" class="num">Total</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for o in orders %}
+                            <tr>
+                                <td><span class="order-ref">#{{ o.order_id }}</span></td>
+                                <td>{{ o.order_date|date_fmt }}</td>
+                                <td><span class="pill pill-{{ o.order_status|lower }}">{{ o.order_status }}</span></td>
+                                <td class="num fw-semibold">{{ o.total_amount|currency }}</td>
+                                <td class="num"><a href="{{ url_for('customer.order_detail', order_id=o.order_id) }}" class="btn btn-outline-secondary btn-sm">View</a></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
                 {% else %}
-                <p class="text-muted small">No orders yet.</p>
-                {% endfor %}
-                <a href="{{ url_for('customer.orders') }}" class="small">View all orders</a>
-            </div>
+                <div class="panel-body">
+                    <p class="fs-88 text-muted-2 mb-2">You have not placed any orders yet.</p>
+                    <a href="{{ url_for('customer.products') }}" class="btn btn-primary btn-sm">Start shopping</a>
+                </div>
+                {% endif %}
+            </section>
         </div>
     </div>
 </div>

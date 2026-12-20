@@ -1,127 +1,101 @@
-# Viva Questions - ShopSphere
+# Viva Questions and Answers — ShopSphere
 
-1. **What is ShopSphere?**
-   An online shopping management system with customer and admin modules, backed by MySQL.
+Short, accurate answers based on the current implementation.
 
-2. **Which technologies are used?**
-   HTML, CSS, JavaScript, Bootstrap, Python Flask, MySQL, Jinja2, Werkzeug.
+### 1. What is ShopSphere?
+A database-driven online shopping web application built with Flask and MySQL. It has a customer storefront and an admin panel, and demonstrates database design, SQL features (views, stored procedure, trigger, transactions) and web security.
 
-3. **What is a primary key?**
-   A column (or set) that uniquely identifies each row in a table. Example: user_id in users.
+### 2. Which DBMS and storage engine are used and why?
+MySQL 8.0 with InnoDB. InnoDB supports foreign keys, transactions, row-level locking with `FOR UPDATE` and crash recovery, which are needed for checkout and cancellation.
 
-4. **What is a foreign key?**
-   A column that references the primary key of another table, enforcing referential integrity. Example: category_id in products.
+### 3. List the tables in the database.
+`users`, `addresses`, `categories`, `products`, `cart`, `wishlist`, `orders`, `order_items`, `payments`, `inventory_log`.
 
-5. **What is referential integrity?**
-   Ensuring relationships between tables remain valid; you cannot have an order for a non-existent user.
+### 4. How are customers and admins stored?
+Both are rows in `users` with a `role` column (`customer` or `admin`). Login routes are separate, and admin routes check that the session role is `admin`.
 
-6. **What is 3NF?**
-   Third Normal Form: a table is in 1NF (atomic values), 2NF (no partial dependency), 3NF (no transitive dependency).
+### 5. Explain the main relationships.
+A user has many addresses, cart rows, wishlist rows and orders. A category has many products. An order has many order items and exactly one payment (`payments.order_id` is unique). Each order item refers to one product. `inventory_log` records stock changes per product.
 
-7. **What is normalization?**
-   Organizing data to reduce redundancy and improve integrity.
+### 6. Why is `unit_price` stored in `order_items`?
+It keeps the price at the time of purchase. If the product's selling price changes later, past order totals stay accurate.
 
-8. **What is a JOIN?**
-   Combining rows from two or more tables based on a related column.
+### 7. Why does `orders` store the delivery address and phone?
+So that editing or deleting a saved address in the profile does not change where an old order was delivered.
 
-9. **Difference between INNER and LEFT JOIN?**
-   INNER JOIN returns only matching rows; LEFT JOIN returns all left rows plus matching right rows (NULL if none).
+### 8. Is the database normalised?
+Yes, the schema is in 3NF. Repeated data is separated into `order_items`, `addresses`, `cart` and `wishlist`; each non-key column depends on the key. Historical snapshots (`unit_price`, delivery address on orders) are stored deliberately.
 
-10. **What is GROUP BY?**
-    Groups rows sharing a value so aggregate functions can be applied per group.
+### 9. What is the use of the two views?
+- `customer_order_summary` summarises each customer's order count, total non-cancelled spend and last order date.
+- `product_sales_summary` summarises units sold and revenue per product from non-cancelled orders.
 
-11. **What is HAVING?**
-    Filters groups after GROUP BY, unlike WHERE which filters rows before grouping.
+### 10. What bug was fixed in `product_sales_summary`?
+The old view counted order items from cancelled orders. It now uses `CASE WHEN o.order_status <> 'Cancelled' THEN ... ELSE 0 END`, so a cancelled order's item (for example the Leather Wallet in order 6) is no longer counted as sold. The test `test_product_sales_summary_view_excludes_cancelled_orders` checks this.
 
-12. **What are aggregate functions?**
-    Functions like COUNT, SUM, AVG, MAX, MIN that compute a single value from many rows.
+### 11. What does the stored procedure `get_monthly_sales` do?
+It takes a year and returns monthly order count and revenue for that year, excluding cancelled orders. The dashboard fills months with no orders as zero so the chart always shows 12 months.
 
-13. **What is a subquery?**
-    A query nested inside another query, used for filtering or computation.
+### 12. What does the trigger `trg_product_stock_update` do?
+It is an `AFTER UPDATE` trigger on `products`. When `stock_quantity` changes, it inserts a row into `inventory_log` with old quantity, new quantity and whether it was an increase or decrease.
 
-14. **What is a view?**
-    A virtual table defined by a stored SELECT query. ShopSphere has customer_order_summary and product_sales_summary.
+### 13. Why are indexes created, and name some.
+Indexes speed up lookups used by the application: product category/name/active flag, orders by user/status/date, order items by order/product, cart and wishlist by user, and payments by status. For example `idx_orders_date` helps date-range report filters and `idx_products_category` helps category filtering.
 
-15. **What is a stored procedure?**
-    A saved SQL routine. ShopSphere uses get_monthly_sales(year) for monthly reports.
+### 14. Explain the checkout transaction step by step.
+1. Start a transaction.
+2. Lock the customer's cart rows joined with products using `SELECT ... FOR UPDATE`.
+3. Check every product is active and has enough stock; calculate subtotal, delivery charge (₹49 below ₹500, free above) and total from database prices.
+4. Insert the order and order items.
+5. Reduce stock with `UPDATE products SET stock_quantity = stock_quantity - %s WHERE product_id = %s AND stock_quantity >= %s`; if no row is updated, raise an error.
+6. Insert the payment (Pending for COD, Paid for simulated online payment).
+7. Delete the cart rows and commit. Any error rolls everything back.
 
-16. **What is a trigger?**
-    Code that runs automatically on INSERT/UPDATE/DELETE. ShopSphere logs stock changes to inventory_log.
+### 15. How does the transaction prevent overselling and duplicate orders?
+Product rows are locked and stock is checked inside the transaction. The guarded `UPDATE ... WHERE stock_quantity >= %s` also fails if stock is insufficient. Cart rows are locked too, so two simultaneous submissions from the same cart cannot both create an order. The test `test_checkout_rolls_back_when_stock_disappears` sets stock to zero after adding to cart and verifies no order is created and the cart is unchanged.
 
-17. **What is an index?**
-    A data structure that speeds up searches on a column. Added on FKs and searched columns.
+### 16. How does cancellation avoid restoring stock twice?
+The order row is read with `FOR UPDATE` inside a transaction and checked to be `Pending` or `Confirmed`. On success the order status becomes `Cancelled`. A second request sees the cancelled status and is refused, so stock is restored exactly once. The automated test posts the cancel request twice and checks the stock value.
 
-18. **What is a transaction?**
-    A group of SQL statements that succeed or fail together (ACID).
+### 17. What status transitions are allowed?
+Pending → Confirmed or Cancelled; Confirmed → Shipped or Cancelled; Shipped → Delivered; Delivered and Cancelled are final. The route checks this map, and invalid changes are rejected.
 
-19. **What are ACID properties?**
-    Atomicity, Consistency, Isolation, Durability.
+### 18. How does payment status change?
+- Cash on Delivery: Pending at checkout; becomes Paid when the admin marks the order Delivered.
+- Simulated UPI / Card: Paid at checkout.
+- Cancelled order (by customer or admin): payment becomes Cancelled.
+Paid amount and pending amount are shown separately on the dashboard and payments page so order value and collected cash are not confused.
 
-20. **How is order placement transactional?**
-    It validates stock, creates order/items/payment, reduces stock and clears cart inside one transaction; rollback on failure.
+### 19. Why does the dashboard order value differ from total order amounts?
+Order value excludes cancelled orders. Total orders count includes cancelled ones, and the cancelled order value is shown separately in the reconciliation cards.
 
-21. **How is cancellation transactional?**
-    It restores stock and updates order/payment status in one transaction.
+### 20. How are KPIs calculated?
+With explicit SQL, for example:
+- Order value: `SUM(total_amount)` where `order_status <> 'Cancelled'`.
+- Customers: `COUNT(*)` where `role = 'customer'`.
+- Low stock: active products with `stock_quantity <= 5`.
+- Collected payments: `SUM(amount)` where `payment_status = 'Paid'`.
 
-22. **How are passwords stored?**
-    As Werkzeug password hashes (scrypt), never plaintext.
+### 21. How does CSV export respect the report filters?
+The export route reads the same `date_from` and `date_to` parameters, applies `DATE(o.order_date) >= %s` and `<= %s` to the query, and builds the file name from the dates (for example `sales_report_2026-11-01_2026-11-30.csv`). The test compares the exported row count with SQL counts and checks every row date is inside the range.
 
-23. **How is authentication done?**
-    Flask Sessions store user_id and role after login.
+### 22. How is SQL injection prevented?
+All queries use parameterised placeholders (`%s`) with values passed separately to the MySQL connector. No user input is joined into SQL strings. Search, filters, IDs and forms all go through parameters.
 
-24. **How is authorization enforced?**
-    admin_required decorator checks session role before allowing admin routes.
+### 23. How are CSRF and passwords handled?
+Flask-WTF's `CSRFProtect` validates a token on every POST. `app.js` adds a hidden `csrf_token` field to every form using the token in a meta tag. Passwords are hashed with `werkzeug.security.generate_password_hash` (scrypt) and checked with `check_password_hash`. A test disables other protections briefly to confirm that a POST without a token returns HTTP 400.
 
-25. **How is SQL injection prevented?**
-    Parameterized queries with %s placeholders; user input never concatenated into SQL.
+### 24. What image validation is done for admin uploads?
+The extension must be JPG, JPEG, PNG, GIF or WEBP. Pillow opens the file and calls `Image.verify()` to confirm it is a real image. The file is saved with a random UUID name under `static/uploads/`, and the path is stored in `products.image_path`. A rejected file shows an error and does not change the product image.
 
-26. **How is CSRF protected?**
-    Flask-WTF CSRFProtect validates a token on every state-changing form.
+### 25. How were the tests isolated from live data?
+`tests/conftest.py` drops and recreates `shopsphere_test_db` and runs `setup_db.py` with `DB_NAME=shopsphere_test_db`. The Flask app is configured with that database for the test session. `setup_db.py` ignores the hard-coded `USE shopsphere_db` lines in `schema.sql` so it works with any database name. The live `shopsphere_db` is not modified by tests.
 
-27. **How are product images handled?**
-    Uploaded to static/uploads with allowed extensions and size limit; fallback placeholder image.
+### 26. What is the delivery charge rule?
+₹49 when the cart subtotal is below ₹500, and free when the subtotal is ₹500 or more. The same rule is used in the cart display, checkout display and checkout transaction.
 
-28. **Why soft delete products?**
-    To preserve historical order records; deactivation keeps them out of the catalogue.
+### 27. Why are product images stored locally?
+To avoid broken external links, keep the project self-contained and ensure fast loading. All 36 images are unique 800×800 JPEGs under 70 KB, named by product slug and listed in `docs/IMAGE_CREDITS.md`.
 
-29. **How is stock prevented from going negative?**
-    CHECK constraint on stock_quantity and server-side validation before update.
-
-30. **How are order totals calculated?**
-    From database prices at checkout, never trusted from frontend.
-
-31. **What is the order lifecycle?**
-    Pending -> Confirmed -> Shipped -> Delivered; cancellation allowed only in Pending/Confirmed.
-
-32. **What payment methods are supported?**
-    Cash on Delivery and simulated UPI/Card (demo only, no real credentials stored).
-
-33. **How are low-stock products identified?**
-    stock_quantity <= 5.
-
-34. **What is the delivery charge rule?**
-    Rs. 49 if subtotal < 500, otherwise free.
-
-35. **How does the admin dashboard get data?**
-    Direct SQL aggregates: revenue, orders, customers, products, pending, low stock, monthly sales via stored procedure.
-
-36. **How is CSV export done?**
-    Python's built-in csv module writes order rows to a downloadable file.
-
-37. **What is the purpose of inventory_log?**
-    Audit trail of stock changes, written by trigger.
-
-38. **Why avoid duplicate stock deduction?**
-    Only application logic changes stock; trigger only logs, never modifies stock.
-
-39. **What is a composite unique constraint?**
-    A constraint on multiple columns together, e.g. (user_id, product_id) in cart prevents duplicate cart lines.
-
-40. **How is pagination implemented?**
-    SQL LIMIT/OFFSET with total count for page links.
-
-41. **What happens on transaction failure?**
-    Rollback restores the database to its prior state.
-
-42. **How are addresses preserved for orders?**
-    delivery_address is stored as text snapshot in orders, independent of addresses table.
+### 28. What would you improve next?
+A payment gateway, order status history with timestamps, reviews, coupons, email notifications, paginated admin tables, and automated cross-browser/accessibility tests.

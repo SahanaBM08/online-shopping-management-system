@@ -5,7 +5,8 @@ __pycache__/
 static/uploads/*
 !static/uploads/.gitkeep
 static/images/products/*
-!static/images/products/cat*.jpg
+!static/images/products/*.jpg
+static/images/products/placeholder.jpg
 database/*.db
 .DS_Store
 *.log
