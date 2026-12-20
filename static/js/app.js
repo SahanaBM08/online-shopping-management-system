@@ -123,7 +123,8 @@
     });
   }
 
-  /* Dark/light theme toggle with a slime-mold (accumulating blobs) transition. */
+  /* Dark/light theme toggle with a Venom-style crawl transition.
+     The new theme spreads from the toggle like a symbiote acquiring the page. */
   function initThemeToggle() {
     var btn = document.getElementById('themeToggle');
     if (!btn) return;
@@ -134,7 +135,7 @@
       var toDark = document.documentElement.getAttribute('data-theme') !== 'dark';
       var rect = btn.getBoundingClientRect();
       var origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-      runSlimeTransition(origin, toDark, function () {
+      runVenomTransition(origin, toDark, function () {
         document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
         try { localStorage.setItem('shopsphere-theme', toDark ? 'dark' : 'light'); } catch (e) {}
         syncThemeIcon();
@@ -151,7 +152,14 @@
       btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     }
 
-    function runSlimeTransition(origin, toDark, done) {
+    function runVenomTransition(origin, toDark, done) {
+      // Respect reduced-motion: instant swap, no animation.
+      var reduce = false;
+      try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+      if (reduce) {
+        if (typeof done === 'function') done();
+        return;
+      }
       var canvas = document.createElement('canvas');
       canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;';
       var dpr = window.devicePixelRatio || 1;
@@ -160,52 +168,105 @@
       document.body.appendChild(canvas);
       var ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
+      var W = window.innerWidth, H = window.innerHeight;
       var newBg = toDark ? '#0F172A' : '#F8FAFC';
-      var particles = [];
-      for (var i = 0; i < 150; i++) {
-        var a = Math.random() * Math.PI * 2;
-        var s = 1.5 + Math.random() * 5;
-        particles.push({ x: origin.x, y: origin.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 3 + Math.random() * 6, life: 0 });
+      var tendrilColour = toDark ? 'rgba(15,23,42,0.9)' : 'rgba(248,250,252,0.9)';
+      // max radius to cover the whole viewport from origin
+      var corners = [
+        { x: 0, y: 0 }, { x: W, y: 0 }, { x: 0, y: H }, { x: W, y: H }
+      ];
+      var maxR = 0;
+      for (var c = 0; c < corners.length; c++) {
+        var dx = corners[c].x - origin.x, dy = corners[c].y - origin.y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d > maxR) maxR = d;
       }
-      var childrenSpawned = false;
+      maxR += 60;
+
+      // tendril particles that creep outward
+      var tendrils = [];
+      for (var i = 0; i < 60; i++) {
+        var a = (i / 60) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+        tendrils.push({
+          x: origin.x, y: origin.y,
+          vx: Math.cos(a) * (2 + Math.random() * 3),
+          vy: Math.sin(a) * (2 + Math.random() * 3),
+          life: 0, maxLife: 0.5 + Math.random() * 0.4,
+          branch: Math.random() < 0.35
+        });
+      }
+
       var finished = false;
-      function finish() { if (finished) return; finished = true; if (canvas.parentNode) canvas.remove(); if (typeof done === "function") done(); }
+      function finish() { if (finished) return; finished = true; if (canvas.parentNode) canvas.remove(); if (typeof done === 'function') done(); }
       var start = performance.now();
-      var dur = 950;
+      var dur = 1050;
+      var switchAt = 0.28;
       var switched = false;
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
       function frame(now) {
         var elapsed = now - start;
         var p = Math.min(1, elapsed / dur);
-        // fade old trails slightly so blobs accumulate
-        ctx.globalCompositeOperation = 'source-over';
+        var eased = easeOutCubic(p);
+        var r = maxR * eased;
+        ctx.clearRect(0, 0, W, H);
+
+        // creeping main blob with noisy organic edge (Venom-like tendrils)
+        ctx.save();
+        ctx.beginPath();
+        var segs = 96;
+        for (var i = 0; i <= segs; i++) {
+          var ang = (i / segs) * Math.PI * 2;
+          var noise = 1
+            + 0.16 * Math.sin(ang * 6 + p * 8)
+            + 0.10 * Math.sin(ang * 13 - p * 5)
+            + 0.06 * Math.sin(ang * 23 + p * 11);
+          // tendrils: occasional spikes
+          if (Math.sin(ang * 7 + p * 3) > 0.82) noise += 0.22;
+          var rr = r * noise;
+          var x = origin.x + Math.cos(ang) * rr;
+          var y = origin.y + Math.sin(ang) * rr;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
         ctx.fillStyle = newBg;
-        // paint blobs with low alpha to accumulate
-        var alpha = p < 0.5 ? 0.18 : 0.28;
-        ctx.globalAlpha = alpha;
-        for (var i = 0; i < particles.length; i++) {
-          var pt = particles[i];
-          pt.x += pt.vx;
-          pt.y += pt.vy;
-          pt.vx *= 0.96;
-          pt.vy *= 0.96;
-          pt.r += 0.35;
+        ctx.fill();
+        ctx.restore();
+
+        // creeping tendrils that shoot ahead of the front
+        for (var t = 0; t < tendrils.length; t++) {
+          var tn = tendrils[t];
+          if (tn.life >= tn.maxLife) continue;
+          tn.life += 0.016 / dur * 60 * 0.6; // normalise roughly
+          // advance
+          tn.x += tn.vx;
+          tn.y += tn.vy;
+          tn.vx *= 0.985;
+          tn.vy *= 0.985;
+          var a = Math.atan2(tn.y - origin.y, tn.x - origin.x);
+          // draw tendril segment
+          ctx.strokeStyle = tendrilColour;
+          ctx.lineWidth = tn.branch ? 1.2 : 2.2;
+          ctx.globalAlpha = 0.55 * (1 - tn.life / tn.maxLife);
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.moveTo(origin.x, origin.y);
+          // curve toward tip
+          var mx = origin.x + (tn.x - origin.x) * 0.4;
+          var my = origin.y + (tn.y - origin.y) * 0.4;
+          ctx.quadraticCurveTo(mx + Math.cos(a + 1.2) * 18, my + Math.sin(a + 1.2) * 18, tn.x, tn.y);
+          ctx.stroke();
+          // tip blob
+          ctx.globalAlpha = 0.8 * (1 - tn.life / tn.maxLife);
+          ctx.fillStyle = newBg;
+          ctx.beginPath();
+          ctx.arc(tn.x, tn.y, tn.branch ? 3 : 5, 0, Math.PI * 2);
           ctx.fill();
         }
-        // spawn extra branches once for slime-mold feel
-        if (!childrenSpawned && p > 0.25) {
-          childrenSpawned = true;
-          for (var j = 0; j < 80; j++) {
-            var a2 = Math.random() * Math.PI * 2;
-            var s2 = 0.5 + Math.random() * 3;
-            particles.push({ x: origin.x, y: origin.y, vx: Math.cos(a2) * s2, vy: Math.sin(a2) * s2, r: 2 + Math.random() * 4, life: 0 });
-          }
-        }
         ctx.globalAlpha = 1;
-        if (!switched && p >= 0.42) {
+
+        if (!switched && p >= switchAt) {
           switched = true;
-          if (typeof done === 'function') { /* theme switch handled by caller after canvas */ }
+          document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
         }
         if (p < 1) {
           requestAnimationFrame(frame);
@@ -213,13 +274,8 @@
           finish();
         }
       }
-      // switch theme at 42% progress
-      var switchTimer = setTimeout(function () {
-        document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
-      }, Math.round(dur * 0.42));
       requestAnimationFrame(frame);
-      // safety cleanup
-      setTimeout(finish, dur + 200);
+      setTimeout(finish, dur + 250);
     }
   }
 

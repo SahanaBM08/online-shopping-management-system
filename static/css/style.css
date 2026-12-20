@@ -1616,3 +1616,16 @@ html[data-theme="dark"] .topbar { background: var(--primary-dark); }
 /* Smooth transition for theme-aware elements */
 html[data-theme] body,
 html[data-theme] .admin-body { transition: background-color .35s ease, color .35s ease; }
+
+/* ==========================================================================
+   Reduced motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
