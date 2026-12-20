@@ -9,24 +9,24 @@
 </div>
 
 <div class="recon-grid">
-    <div class="recon-card">
-        <span class="recon-icon bg-soft-green"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+    <div class="recon-card recon-card-collected">
+        <span class="recon-icon bg-soft-forest"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
         <div>
             <div class="recon-label">Collected (Paid)</div>
             <div class="recon-value">{{ summary.paid|currency }}</div>
             <div class="recon-sub">All payments marked Paid</div>
         </div>
     </div>
-    <div class="recon-card">
-        <span class="recon-icon bg-soft-amber"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+    <div class="recon-card recon-card-pending">
+        <span class="recon-icon bg-soft-chocolate"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
         <div>
             <div class="recon-label">Pending</div>
             <div class="recon-value">{{ summary.pending|currency }}</div>
             <div class="recon-sub">Awaiting collection (mainly COD)</div>
         </div>
     </div>
-    <div class="recon-card">
-        <span class="recon-icon bg-soft-red"><i class="bi bi-x-circle" aria-hidden="true"></i></span>
+    <div class="recon-card recon-card-cancelled">
+        <span class="recon-icon bg-soft-burgundy"><i class="bi bi-x-circle" aria-hidden="true"></i></span>
         <div>
             <div class="recon-label">Cancelled</div>
             <div class="recon-value">{{ summary.cancelled|currency }}</div>

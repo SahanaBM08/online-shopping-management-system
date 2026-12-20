@@ -125,8 +125,7 @@
     });
   }
 
-  /* Dark/light theme toggle with a Venom-style crawl transition.
-     The new theme spreads from the toggle like a symbiote acquiring the page. */
+  /* Dark/light theme toggle with a subtle radial iris wipe synced to our palette. */
   function initThemeToggle() {
     var btn = document.getElementById('themeToggle');
     if (!btn) return;
@@ -137,9 +136,10 @@
       var toDark = document.documentElement.getAttribute('data-theme') !== 'dark';
       var rect = btn.getBoundingClientRect();
       var origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-      runVenomTransition(origin, toDark, function () {
+      runThemeTransition(origin, toDark, function () {
         document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
         try { localStorage.setItem('sanacart-theme', toDark ? 'dark' : 'light'); } catch (e) {}
+        if (typeof window.updateChartTheme === 'function') window.updateChartTheme();
         syncThemeIcon();
         btn.dataset.busy = '0';
       });
@@ -154,130 +154,38 @@
       btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     }
 
-    function runVenomTransition(origin, toDark, done) {
-      // Respect reduced-motion: instant swap, no animation.
+    function runThemeTransition(origin, toDark, done) {
       var reduce = false;
       try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
       if (reduce) {
         if (typeof done === 'function') done();
         return;
       }
-      var canvas = document.createElement('canvas');
-      canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;';
-      var dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      document.body.appendChild(canvas);
-      var ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      var W = window.innerWidth, H = window.innerHeight;
-      var newBg = toDark ? '#0F172A' : '#F8FAFC';
-      var tendrilColour = toDark ? 'rgba(15,23,42,0.9)' : 'rgba(248,250,252,0.9)';
-      // max radius to cover the whole viewport from origin
-      var corners = [
-        { x: 0, y: 0 }, { x: W, y: 0 }, { x: 0, y: H }, { x: W, y: H }
-      ];
-      var maxR = 0;
-      for (var c = 0; c < corners.length; c++) {
-        var dx = corners[c].x - origin.x, dy = corners[c].y - origin.y;
-        var d = Math.sqrt(dx * dx + dy * dy);
-        if (d > maxR) maxR = d;
-      }
-      maxR += 60;
-
-      // tendril particles that creep outward
-      var tendrils = [];
-      for (var i = 0; i < 60; i++) {
-        var a = (i / 60) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
-        tendrils.push({
-          x: origin.x, y: origin.y,
-          vx: Math.cos(a) * (2 + Math.random() * 3),
-          vy: Math.sin(a) * (2 + Math.random() * 3),
-          life: 0, maxLife: 0.5 + Math.random() * 0.4,
-          branch: Math.random() < 0.35
-        });
-      }
-
-      var finished = false;
-      function finish() { if (finished) return; finished = true; if (canvas.parentNode) canvas.remove(); if (typeof done === 'function') done(); }
-      var start = performance.now();
-      var dur = 1050;
-      var switchAt = 0.28;
-      var switched = false;
-      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-
-      function frame(now) {
-        var elapsed = now - start;
-        var p = Math.min(1, elapsed / dur);
-        var eased = easeOutCubic(p);
-        var r = maxR * eased;
-        ctx.clearRect(0, 0, W, H);
-
-        // creeping main blob with noisy organic edge (Venom-like tendrils)
-        ctx.save();
-        ctx.beginPath();
-        var segs = 96;
-        for (var i = 0; i <= segs; i++) {
-          var ang = (i / segs) * Math.PI * 2;
-          var noise = 1
-            + 0.16 * Math.sin(ang * 6 + p * 8)
-            + 0.10 * Math.sin(ang * 13 - p * 5)
-            + 0.06 * Math.sin(ang * 23 + p * 11);
-          // tendrils: occasional spikes
-          if (Math.sin(ang * 7 + p * 3) > 0.82) noise += 0.22;
-          var rr = r * noise;
-          var x = origin.x + Math.cos(ang) * rr;
-          var y = origin.y + Math.sin(ang) * rr;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.fillStyle = newBg;
-        ctx.fill();
-        ctx.restore();
-
-        // creeping tendrils that shoot ahead of the front
-        for (var t = 0; t < tendrils.length; t++) {
-          var tn = tendrils[t];
-          if (tn.life >= tn.maxLife) continue;
-          tn.life += 0.016 / dur * 60 * 0.6; // normalise roughly
-          // advance
-          tn.x += tn.vx;
-          tn.y += tn.vy;
-          tn.vx *= 0.985;
-          tn.vy *= 0.985;
-          var a = Math.atan2(tn.y - origin.y, tn.x - origin.x);
-          // draw tendril segment
-          ctx.strokeStyle = tendrilColour;
-          ctx.lineWidth = tn.branch ? 1.2 : 2.2;
-          ctx.globalAlpha = 0.55 * (1 - tn.life / tn.maxLife);
-          ctx.beginPath();
-          ctx.moveTo(origin.x, origin.y);
-          // curve toward tip
-          var mx = origin.x + (tn.x - origin.x) * 0.4;
-          var my = origin.y + (tn.y - origin.y) * 0.4;
-          ctx.quadraticCurveTo(mx + Math.cos(a + 1.2) * 18, my + Math.sin(a + 1.2) * 18, tn.x, tn.y);
-          ctx.stroke();
-          // tip blob
-          ctx.globalAlpha = 0.8 * (1 - tn.life / tn.maxLife);
-          ctx.fillStyle = newBg;
-          ctx.beginPath();
-          ctx.arc(tn.x, tn.y, tn.branch ? 3 : 5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
-        if (!switched && p >= switchAt) {
-          switched = true;
-          document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
-        }
-        if (p < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          finish();
-        }
-      }
-      requestAnimationFrame(frame);
-      setTimeout(finish, dur + 250);
+      var maxR = Math.hypot(
+        Math.max(origin.x, window.innerWidth - origin.x),
+        Math.max(origin.y, window.innerHeight - origin.y)
+      ) + 32;
+      var veil = document.createElement('div');
+      veil.style.cssText =
+        'position:fixed;inset:0;z-index:9999;pointer-events:none;' +
+        'background:' + (toDark ? '#131416' : '#F4F1EC') + ';' +
+        'clip-path:circle(0px at ' + origin.x + 'px ' + origin.y + 'px);' +
+        'opacity:0.92;' +
+        'transition:clip-path 420ms cubic-bezier(0.22,1,0.36,1),opacity 220ms cubic-bezier(0.22,1,0.36,1);';
+      document.body.appendChild(veil);
+      void veil.offsetWidth;
+      veil.style.clipPath = 'circle(' + Math.ceil(maxR) + 'px at ' + origin.x + 'px ' + origin.y + 'px)';
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
+        try { localStorage.setItem('sanacart-theme', toDark ? 'dark' : 'light'); } catch (e) {}
+        if (typeof window.updateChartTheme === 'function') window.updateChartTheme();
+        syncThemeIcon();
+        veil.style.opacity = '0';
+        setTimeout(function () {
+          if (veil.parentNode) veil.remove();
+          btn.dataset.busy = '0';
+        }, 220);
+      }, 280);
     }
   }
 

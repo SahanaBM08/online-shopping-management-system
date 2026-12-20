@@ -6,46 +6,157 @@
     <title>Invoice INV-{{ '%05d'|format(order.order_id) }} — SanaCart</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
-        body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #F8FAFC; color: #111827; margin: 0; padding: 24px 16px; font-size: 14px; line-height: 1.5; }
-        .invoice-actions { max-width: 840px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-        .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 9px; padding: 8px 14px; font-size: 13px; font-weight: 600; text-decoration: none; border: 1px solid #E5E7EB; color: #374151; background: #fff; cursor: pointer; font-family: inherit; }
-        .btn:hover { background: #F3F4F6; }
-        .btn-primary { background: #1F3864; border-color: #1F3864; color: #fff; }
-        .btn-primary:hover { background: #0F1F3D; }
-        .invoice-sheet { max-width: 840px; margin: 0 auto; background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; padding: 36px 40px; }
-        .invoice-top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid #111827; padding-bottom: 20px; margin-bottom: 24px; }
-        .inv-brand { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: #111827; }
-        .inv-brand span { color: #1F3864; }
-        .inv-brand-sub { font-size: 12px; color: #6B7280; margin-top: 4px; line-height: 1.5; }
-        .inv-title { font-size: 24px; font-weight: 800; letter-spacing: 0.04em; color: #0F1F3D; text-align: right; }
-        .inv-top-right { text-align: right; font-size: 13px; }
-        .inv-meta-grid { display: grid; grid-template-columns: 1.1fr 1.1fr 1fr; gap: 18px; margin-bottom: 24px; }
-        .inv-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #6B7280; font-weight: 700; margin-bottom: 5px; }
-        .inv-meta-grid div { font-size: 12.5px; color: #374151; line-height: 1.55; }
-        .inv-meta-grid .strong { font-weight: 700; color: #111827; font-size: 13.5px; }
-        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-        th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #6B7280; background: #F9FAFB; padding: 9px 10px; border-bottom: 1px solid #E5E7EB; font-weight: 700; }
-        td { padding: 10px; border-bottom: 1px solid #E5E7EB; vertical-align: top; }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: #F4F1EC;
+            color: #1A1816;
+            margin: 0;
+            padding: 32px 16px;
+            font-size: 14px;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+        .invoice-actions {
+            max-width: 840px;
+            margin: 0 auto 16px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border-radius: 6px;
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid #C6BCAD;
+            color: #1A1816;
+            background: #FCFBF9;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn:hover { background: #ECE7DF; }
+        .btn-primary {
+            background: #162338;
+            border-color: #162338;
+            color: #FAF7F2;
+        }
+        .btn-primary:hover { background: #0E1726; }
+        .invoice-sheet {
+            max-width: 840px;
+            margin: 0 auto;
+            background: #FCFBF9;
+            border: 1px solid #DDD6CA;
+            border-top: 4px solid #162338;
+            border-radius: 10px;
+            padding: 44px 48px;
+            box-shadow: 0 12px 32px rgba(26, 24, 22, 0.06);
+        }
+        .invoice-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #C6BCAD;
+            padding-bottom: 24px;
+            margin-bottom: 28px;
+        }
+        .inv-brand {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            line-height: 1;
+            color: #1A1816;
+        }
+        .inv-brand span { color: #6B1D2A; }
+        .inv-brand-sub { font-size: 12px; color: #70695F; margin-top: 8px; line-height: 1.55; }
+        .inv-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #162338;
+            text-align: right;
+            line-height: 1;
+        }
+        .inv-top-right { text-align: right; font-size: 13px; color: #554F47; }
+        .mono { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 12.5px; color: #162338; }
+        .inv-meta-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1.1fr 1fr;
+            gap: 22px;
+            margin-bottom: 30px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #E5DFD6;
+        }
+        .inv-label {
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            color: #70695F;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .inv-meta-grid div { font-size: 12.5px; color: #554F47; line-height: 1.6; }
+        .inv-meta-grid .strong { font-weight: 700; color: #1A1816; font-size: 13.5px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+        th {
+            text-align: left;
+            font-size: 11.5px;
+            letter-spacing: 0.02em;
+            color: #554F47;
+            background: #ECE7DF;
+            padding: 11px 12px;
+            border-bottom: 1px solid #C6BCAD;
+            font-weight: 600;
+        }
+        td { padding: 12px; border-bottom: 1px solid #E5DFD6; vertical-align: top; color: #1A1816; }
         .num { text-align: right; white-space: nowrap; }
-        .totals { margin-left: auto; width: 290px; margin-top: 14px; }
-        .tot-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13.5px; color: #374151; gap: 16px; }
-        .tot-grand { border-top: 1px solid #E5E7EB; margin-top: 6px; padding-top: 10px; font-weight: 800; font-size: 15px; color: #111827; }
-        .inv-foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid #E5E7EB; font-size: 12px; color: #6B7280; line-height: 1.65; }
-        .inv-foot strong { color: #374151; }
-        .status { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-        .status-paid, .status-delivered { background: #DCFCE7; color: #166534; }
-        .status-pending { background: #FEF3C7; color: #92400E; }
-        .status-cancelled, .status-failed { background: #FEE2E2; color: #991B1B; }
-        .status-confirmed, .status-shipped { background: #E0F2FE; color: #075985; }
+        .totals { margin-left: auto; width: 300px; margin-top: 20px; font-variant-numeric: tabular-nums; }
+        .tot-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13.5px; color: #554F47; gap: 16px; }
+        .tot-row span:last-child { color: #1A1816; font-weight: 500; }
+        .tot-grand {
+            border-top: 2px solid #162338;
+            margin-top: 8px;
+            padding-top: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #162338;
+        }
+        .tot-grand span:last-child { color: #162338; font-weight: 700; }
+        .inv-foot {
+            margin-top: 34px;
+            padding-top: 18px;
+            border-top: 1px solid #DDD6CA;
+            font-size: 12px;
+            color: #70695F;
+            line-height: 1.7;
+        }
+        .inv-foot strong { color: #1A1816; }
+        .status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+        .status-paid, .status-delivered { background: #E6EFE9; color: #1E402E; border-color: #BED0C5; }
+        .status-pending { background: #EFE8E0; color: #4B3021; border-color: #D4C5B6; }
+        .status-cancelled, .status-failed { background: #F4E7E9; color: #6B1D2A; border-color: #DCBCC1; }
+        .status-confirmed, .status-shipped { background: #E8ECF2; color: #162338; border-color: #C1CAD8; }
         @media (max-width: 640px) {
-            .invoice-sheet { padding: 22px 18px; }
-            .inv-meta-grid { grid-template-columns: 1fr; gap: 12px; }
-            .inv-title { text-align: left; }
-            .inv-top-right { text-align: left; }
+            .invoice-sheet { padding: 24px 20px; }
+            .inv-meta-grid { grid-template-columns: 1fr; gap: 14px; }
+            .inv-title, .inv-top-right { text-align: left; }
             table { font-size: 12.5px; }
             th, td { padding: 8px 6px; }
             .totals { width: 100%; }
@@ -53,7 +164,7 @@
         @media print {
             body { background: #fff; padding: 0; }
             .invoice-actions { display: none !important; }
-            .invoice-sheet { border: 0; border-radius: 0; padding: 8px 0; max-width: none; }
+            .invoice-sheet { border: 0; border-top: 3px solid #162338; border-radius: 0; padding: 12px 0; max-width: none; box-shadow: none; background: #fff; }
         }
     </style>
 </head>
@@ -66,13 +177,13 @@
     <main class="invoice-sheet">
         <div class="invoice-top">
             <div>
-                <div class="inv-brand">Shop<span>Sphere</span></div>
+                <div class="inv-brand">Sana<span>Cart</span></div>
                 <div class="inv-brand-sub">Online Shopping Management System<br>Academic DBMS mini-project</div>
             </div>
             <div class="inv-top-right">
                 <div class="inv-title">INVOICE</div>
-                <div style="margin-top: 6px;">Invoice no: <strong>INV-{{ '%05d'|format(order.order_id) }}</strong></div>
-                <div>Order no: <strong>#{{ order.order_id }}</strong></div>
+                <div style="margin-top: 8px;">Invoice no: <strong class="mono">INV-{{ '%05d'|format(order.order_id) }}</strong></div>
+                <div>Order no: <strong class="mono">#{{ order.order_id }}</strong></div>
             </div>
         </div>
 
@@ -109,7 +220,7 @@
             <tbody>
                 {% for it in items %}
                 <tr>
-                    <td>{{ loop.index }}</td>
+                    <td class="mono">{{ loop.index }}</td>
                     <td>{{ it.product_name }}</td>
                     <td class="num">{{ it.quantity }}</td>
                     <td class="num">{{ it.unit_price|currency }}</td>

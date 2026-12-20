@@ -37,9 +37,9 @@
 
 <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
     <div class="col">
-        <div class="kpi-card">
-            <span class="kpi-icon bg-soft-indigo"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
-            <div>
+        <div class="kpi-card kpi-card-featured">
+            <span class="kpi-icon bg-soft-navy"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Order value</div>
                 <div class="kpi-value">{{ summary.order_value|currency }}</div>
                 <div class="kpi-note">Non-cancelled orders in range</div>
@@ -48,8 +48,8 @@
     </div>
     <div class="col">
         <div class="kpi-card">
-            <span class="kpi-icon bg-soft-sky"><i class="bi bi-receipt" aria-hidden="true"></i></span>
-            <div>
+            <span class="kpi-icon bg-soft-slate"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Orders</div>
                 <div class="kpi-value">{{ summary.orders }}</div>
                 <div class="kpi-note">Non-cancelled orders in range</div>
@@ -58,8 +58,8 @@
     </div>
     <div class="col">
         <div class="kpi-card">
-            <span class="kpi-icon bg-soft-green"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
-            <div>
+            <span class="kpi-icon bg-soft-forest"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Collected payments</div>
                 <div class="kpi-value">{{ summary.collected|currency }}</div>
                 <div class="kpi-note">Paid payments in range</div>
@@ -68,8 +68,8 @@
     </div>
     <div class="col">
         <div class="kpi-card">
-            <span class="kpi-icon bg-soft-amber"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
-            <div>
+            <span class="kpi-icon bg-soft-chocolate"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Pending payments</div>
                 <div class="kpi-value">{{ summary.pending|currency }}</div>
                 <div class="kpi-note">Pending payments in range</div>

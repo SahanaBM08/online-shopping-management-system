@@ -4,7 +4,7 @@
 <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
         <span class="eyebrow">Curated everyday essentials</span>
-        <h1 class="hero-title" id="hero-title">Thoughtful picks for work, home and play.</h1>
+        <h1 class="hero-title" id="hero-title">Thoughtful picks for work, home and play</h1>
         <p class="hero-text">Shop {{ stats.products }} products across {{ stats.categories }} categories — from electronics and fashion to books, homeware and fitness gear. Clear prices, live stock counts and order tracking on every purchase.</p>
         <div class="hero-actions">
             <a href="{{ url_for('customer.products') }}" class="btn btn-primary btn-lg">Shop all products <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
@@ -30,6 +30,37 @@
             <span class="hero-tag-price">{{ hero_items[0].selling_price|currency }}</span>
         </div>
         {% endif %}
+    </div>
+</section>
+
+<section class="atelier-strip" aria-label="Store highlights">
+    <div class="atelier-pillar">
+        <span class="atelier-pillar-dot bg-soft-navy"><i class="bi bi-truck" aria-hidden="true"></i></span>
+        <div>
+            <h3>Free delivery over ₹500</h3>
+            <p>Flat ₹49 shipping below ₹500 across every order</p>
+        </div>
+    </div>
+    <div class="atelier-pillar">
+        <span class="atelier-pillar-dot bg-soft-forest"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+        <div>
+            <h3>Verified live stock</h3>
+            <p>Inventory checked inside each checkout transaction</p>
+        </div>
+    </div>
+    <div class="atelier-pillar">
+        <span class="atelier-pillar-dot bg-soft-chocolate"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+        <div>
+            <h3>Flexible payment</h3>
+            <p>Cash on Delivery or simulated UPI and card options</p>
+        </div>
+    </div>
+    <div class="atelier-pillar">
+        <span class="atelier-pillar-dot bg-soft-burgundy"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+        <div>
+            <h3>Invoices and tracking</h3>
+            <p>Step-by-step order progress and printable invoices</p>
+        </div>
     </div>
 </section>
 

@@ -13,49 +13,49 @@
 
 <section aria-label="Key performance indicators">
     <div class="kpi-grid">
-        <div class="kpi-card">
-            <span class="kpi-icon bg-soft-indigo"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
-            <div>
+        <div class="kpi-card kpi-card-featured">
+            <span class="kpi-icon bg-soft-navy"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Order value</div>
                 <div class="kpi-value">{{ kpis.order_value|currency }}</div>
-                <div class="kpi-note">Sum of order totals, cancelled orders excluded</div>
+                <div class="kpi-note">Sum of order totals, cancelled excluded</div>
             </div>
         </div>
         <div class="kpi-card">
-            <span class="kpi-icon bg-soft-sky"><i class="bi bi-receipt" aria-hidden="true"></i></span>
-            <div>
+            <span class="kpi-icon bg-soft-slate"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Total orders</div>
                 <div class="kpi-value">{{ kpis.orders }}</div>
                 <div class="kpi-note">All orders, including cancelled</div>
             </div>
         </div>
         <div class="kpi-card">
-            <span class="kpi-icon bg-soft-green"><i class="bi bi-people" aria-hidden="true"></i></span>
-            <div>
+            <span class="kpi-icon bg-soft-forest"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Customers</div>
                 <div class="kpi-value">{{ kpis.customers }}</div>
                 <div class="kpi-note">Registered customer accounts</div>
             </div>
         </div>
         <div class="kpi-card">
-            <span class="kpi-icon bg-soft-amber"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
-            <div>
+            <span class="kpi-icon bg-soft-navy"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Active products</div>
                 <div class="kpi-value">{{ kpis.products }}</div>
                 <div class="kpi-note">Visible in the storefront</div>
             </div>
         </div>
         <div class="kpi-card">
-            <span class="kpi-icon bg-soft-amber"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
-            <div>
+            <span class="kpi-icon bg-soft-chocolate"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Pending orders</div>
                 <div class="kpi-value">{{ kpis.pending }}</div>
                 <div class="kpi-note">Waiting for store confirmation</div>
             </div>
         </div>
         <div class="kpi-card">
-            <span class="kpi-icon bg-soft-red"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
-            <div>
+            <span class="kpi-icon bg-soft-burgundy"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+            <div class="kpi-body">
                 <div class="kpi-label">Low stock items</div>
                 <div class="kpi-value">{{ kpis.lowstock }}</div>
                 <div class="kpi-note">Active products with 5 units or fewer</div>
@@ -67,24 +67,24 @@
 <section aria-label="Payment reconciliation" class="mb-1">
     <h2 class="visually-hidden">Payment reconciliation</h2>
     <div class="recon-grid">
-        <div class="recon-card">
-            <span class="recon-icon bg-soft-green"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+        <div class="recon-card recon-card-collected">
+            <span class="recon-icon bg-soft-forest"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
             <div>
                 <div class="recon-label">Collected payments</div>
                 <div class="recon-value">{{ kpis.collected|currency }}</div>
                 <div class="recon-sub">Payments with status Paid</div>
             </div>
         </div>
-        <div class="recon-card">
-            <span class="recon-icon bg-soft-amber"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+        <div class="recon-card recon-card-pending">
+            <span class="recon-icon bg-soft-chocolate"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
             <div>
                 <div class="recon-label">Pending payments</div>
                 <div class="recon-value">{{ kpis.pending_payments|currency }}</div>
                 <div class="recon-sub">Mostly Cash on Delivery orders</div>
             </div>
         </div>
-        <div class="recon-card">
-            <span class="recon-icon bg-soft-red"><i class="bi bi-x-circle" aria-hidden="true"></i></span>
+        <div class="recon-card recon-card-cancelled">
+            <span class="recon-icon bg-soft-burgundy"><i class="bi bi-x-circle" aria-hidden="true"></i></span>
             <div>
                 <div class="recon-label">Cancelled orders</div>
                 <div class="recon-value">{{ kpis.cancelled_value|currency }}</div>
@@ -122,8 +122,8 @@
                 <div class="chart-wrap chart-wrap-sm">
                     <canvas id="statusChart" role="img" aria-label="Doughnut chart of orders by status"></canvas>
                 </div>
-                {% set status_colors = ['#7A2E3A', '#4A6FA5', '#1F3864', '#2D5A3D', '#9B2C2C'] %}
-                <ul class="chart-legend">
+                {% set status_colors = ['#7A5337', '#3D5678', '#162338', '#1E402E', '#6B1D2A'] %}
+                <ul class="chart-legend" id="statusLegend">
                     {% for label in status_labels %}
                     <li><span class="legend-dot" style="background: {{ status_colors[loop.index0] }};"></span> {{ label }} <strong class="ms-auto">{{ status_values[loop.index0] }}</strong></li>
                     {% endfor %}
@@ -250,96 +250,157 @@
 <script>
 (function () {
     if (typeof Chart === 'undefined') return;
-    Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
-    Chart.defaults.color = '#6B7280';
+    Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
     Chart.defaults.font.size = 12;
 
     var monthlyLabels = {{ monthly|map(attribute='month_name')|list|tojson }};
     var monthlyRevenue = {{ monthly|map(attribute='total_revenue')|list|tojson }};
     var monthlyOrders = {{ monthly|map(attribute='total_orders')|list|tojson }};
-
-    var monthlyCanvas = document.getElementById('monthlyChart');
-    if (monthlyCanvas) {
-        new Chart(monthlyCanvas, {
-            type: 'bar',
-            data: {
-                labels: monthlyLabels,
-                datasets: [{
-                    label: 'Revenue',
-                    data: monthlyRevenue,
-                    backgroundColor: '#1F3864',
-                    hoverBackgroundColor: '#0F1F3D',
-                    borderRadius: 6,
-                    maxBarThickness: 34
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: function (ctx) {
-                                return 'Revenue: ₹' + Number(ctx.parsed.y).toLocaleString('en-IN');
-                            },
-                            afterLabel: function (ctx) {
-                                var n = monthlyOrders[ctx.dataIndex] || 0;
-                                return 'Orders: ' + n;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } },
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: '#E5E7EB' },
-                        ticks: {
-                            callback: function (value) {
-                                if (value >= 1000) return '₹' + (value / 1000) + 'k';
-                                return '₹' + value;
-                            }
-                        }
-                    }
-                }
-            }
-        });
-    }
-
     var statusLabels = {{ status_labels|tojson }};
     var statusValues = {{ status_values|tojson }};
+
+    function getThemePalette() {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return {
+            dark: dark,
+            tick: dark ? '#B9B1A4' : '#554F47',
+            grid: dark ? 'rgba(242, 237, 229, 0.08)' : '#E5DFD6',
+            bar: dark ? '#C8A878' : '#162338',
+            barHover: dark ? '#DFC498' : '#6B1D2A',
+            donutBorder: dark ? '#1B1C20' : '#FCFBF9',
+            donutColors: dark
+                ? ['#B98E67', '#6C8BB5', '#3B5882', '#3F7D5B', '#9E3748']
+                : ['#7A5337', '#3D5678', '#162338', '#1E402E', '#6B1D2A'],
+            tooltipBg: dark ? '#101114' : '#162338',
+            tooltipTitle: '#FAF7F2',
+            tooltipBody: '#E2DBD0'
+        };
+    }
+
+    var monthlyChart = null;
+    var statusChart = null;
+    var monthlyCanvas = document.getElementById('monthlyChart');
     var statusCanvas = document.getElementById('statusChart');
-    if (statusCanvas) {
-        new Chart(statusCanvas, {
-            type: 'doughnut',
-            data: {
-                labels: statusLabels,
-                datasets: [{
-                    data: statusValues,
-                    backgroundColor: ['#7A2E3A', '#4A6FA5', '#1F3864', '#2D5A3D', '#9B2C2C'],
-                    borderWidth: 2,
-                    borderColor: '#FFFFFF'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '64%',
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: function (ctx) {
-                                var n = ctx.parsed || 0;
-                                return ctx.label + ': ' + n + ' order' + (n === 1 ? '' : 's');
+
+    function syncLegendDots(colors) {
+        var dots = document.querySelectorAll('#statusLegend .legend-dot');
+        dots.forEach(function (dot, i) {
+            if (colors[i]) dot.style.background = colors[i];
+        });
+    }
+
+    function renderCharts(animate) {
+        var p = getThemePalette();
+        if (monthlyChart) { monthlyChart.destroy(); monthlyChart = null; }
+        if (statusChart) { statusChart.destroy(); statusChart = null; }
+
+        if (monthlyCanvas) {
+            monthlyChart = new Chart(monthlyCanvas, {
+                type: 'bar',
+                data: {
+                    labels: monthlyLabels,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: monthlyRevenue,
+                        backgroundColor: p.bar,
+                        hoverBackgroundColor: p.barHover,
+                        borderRadius: 4,
+                        borderSkipped: 'bottom',
+                        maxBarThickness: 32
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: animate ? { duration: 400 } : false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: p.tooltipBg,
+                            titleColor: p.tooltipTitle,
+                            bodyColor: p.tooltipBody,
+                            padding: 10,
+                            cornerRadius: 6,
+                            displayColors: false,
+                            callbacks: {
+                                label: function (ctx) {
+                                    return 'Revenue: ₹' + Number(ctx.parsed.y).toLocaleString('en-IN');
+                                },
+                                afterLabel: function (ctx) {
+                                    var n = monthlyOrders[ctx.dataIndex] || 0;
+                                    return 'Orders: ' + n;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            border: { color: p.grid },
+                            ticks: { color: p.tick, maxRotation: 0, autoSkip: true }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: p.grid },
+                            border: { display: false },
+                            ticks: {
+                                color: p.tick,
+                                callback: function (value) {
+                                    if (value >= 1000) return '₹' + (value / 1000) + 'k';
+                                    return '₹' + value;
+                                }
                             }
                         }
                     }
                 }
-            }
-        });
+            });
+        }
+
+        if (statusCanvas) {
+            statusChart = new Chart(statusCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusValues,
+                        backgroundColor: p.donutColors,
+                        borderWidth: 2,
+                        borderColor: p.donutBorder
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    animation: animate ? { duration: 400 } : false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: p.tooltipBg,
+                            titleColor: p.tooltipTitle,
+                            bodyColor: p.tooltipBody,
+                            padding: 10,
+                            cornerRadius: 6,
+                            callbacks: {
+                                label: function (ctx) {
+                                    var n = ctx.parsed || 0;
+                                    return ctx.label + ': ' + n + ' order' + (n === 1 ? '' : 's');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        syncLegendDots(p.donutColors);
     }
+
+    renderCharts(true);
+
+    window.updateChartTheme = function () {
+        renderCharts(false);
+    };
 })();
 </script>
 {% endblock %}
