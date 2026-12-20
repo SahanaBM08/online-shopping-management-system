@@ -37,11 +37,19 @@ def _parse_database_url(url):
 
 _db_from_url = _parse_database_url(os.environ.get('DATABASE_URL'))
 
-DB_HOST = os.environ.get('DB_HOST', _db_from_url.get('DB_HOST', '127.0.0.1'))
-DB_PORT = int(os.environ.get('DB_PORT', _db_from_url.get('DB_PORT', 3306)))
-DB_USER = os.environ.get('DB_USER', _db_from_url.get('DB_USER', 'root'))
-DB_PASSWORD = os.environ.get('DB_PASSWORD', _db_from_url.get('DB_PASSWORD', ''))
-DB_NAME = os.environ.get('DB_NAME', _db_from_url.get('DB_NAME', 'shopsphere_db'))
+# DATABASE_URL takes precedence over individual DB_* settings when present.
+if _db_from_url:
+    DB_HOST = _db_from_url.get('DB_HOST', '127.0.0.1')
+    DB_PORT = int(_db_from_url.get('DB_PORT', 3306))
+    DB_USER = _db_from_url.get('DB_USER', 'root')
+    DB_PASSWORD = _db_from_url.get('DB_PASSWORD', '')
+    DB_NAME = _db_from_url.get('DB_NAME', 'shopsphere_db')
+else:
+    DB_HOST = os.environ.get('DB_HOST', '127.0.0.1')
+    DB_PORT = int(os.environ.get('DB_PORT', 3306))
+    DB_USER = os.environ.get('DB_USER', 'root')
+    DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
+    DB_NAME = os.environ.get('DB_NAME', 'shopsphere_db')
 DB_SSL = os.environ.get('DB_SSL', 'false').lower() in ('1', 'true', 'yes')
 
 

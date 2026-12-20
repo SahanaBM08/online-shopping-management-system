@@ -98,7 +98,15 @@ def dashboard():
         "SELECT COUNT(*) AS v FROM orders WHERE order_status = 'Cancelled'", fetchone=True)['v']
 
     year = query_db("SELECT YEAR(CURDATE()) AS y", fetchone=True)['y']
-    monthly_rows = query_db("CALL get_monthly_sales(%s)", (year,), fetchall=True) or []
+    monthly_rows = query_db(
+        "SELECT MONTH(order_date) AS month_number, "
+        "DATE_FORMAT(order_date, '%M') AS month_name, "
+        "COUNT(order_id) AS total_orders, "
+        "COALESCE(SUM(total_amount), 0) AS total_revenue "
+        "FROM orders WHERE YEAR(order_date) = %s AND order_status <> 'Cancelled' "
+        "GROUP BY MONTH(order_date), DATE_FORMAT(order_date, '%M') "
+        "ORDER BY MONTH(order_date)",
+        (year,), fetchall=True) or []
     month_names = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
                    'August', 'September', 'October', 'November', 'December']
     by_month = {int(r['month_number']): r for r in monthly_rows}
@@ -580,7 +588,15 @@ def reports():
         " GROUP BY DATE(o.order_date) ORDER BY d DESC", date_params, fetchall=True)
 
     year = query_db("SELECT YEAR(CURDATE()) AS y", fetchone=True)['y']
-    monthly_rows = query_db("CALL get_monthly_sales(%s)", (year,), fetchall=True) or []
+    monthly_rows = query_db(
+        "SELECT MONTH(order_date) AS month_number, "
+        "DATE_FORMAT(order_date, '%M') AS month_name, "
+        "COUNT(order_id) AS total_orders, "
+        "COALESCE(SUM(total_amount), 0) AS total_revenue "
+        "FROM orders WHERE YEAR(order_date) = %s AND order_status <> 'Cancelled' "
+        "GROUP BY MONTH(order_date), DATE_FORMAT(order_date, '%M') "
+        "ORDER BY MONTH(order_date)",
+        (year,), fetchall=True) or []
     month_names = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
                    'August', 'September', 'October', 'November', 'December']
     by_month = {int(r['month_number']): r for r in monthly_rows}
