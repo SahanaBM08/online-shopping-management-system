@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script>
       (function () {
-        var t = localStorage.getItem('shopsphere-theme');
+        var t = localStorage.getItem('sanacart-theme');
         if (!t) {
           try { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
           catch (e) { t = 'light'; }

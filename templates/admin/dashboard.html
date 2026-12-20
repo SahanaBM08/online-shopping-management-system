@@ -122,7 +122,7 @@
                 <div class="chart-wrap chart-wrap-sm">
                     <canvas id="statusChart" role="img" aria-label="Doughnut chart of orders by status"></canvas>
                 </div>
-                {% set status_colors = ['#F59E0B', '#3B82F6', '#4338CA', '#15803D', '#DC2626'] %}
+                {% set status_colors = ['#7A2E3A', '#4A6FA5', '#1F3864', '#2D5A3D', '#9B2C2C'] %}
                 <ul class="chart-legend">
                     {% for label in status_labels %}
                     <li><span class="legend-dot" style="background: {{ status_colors[loop.index0] }};"></span> {{ label }} <strong class="ms-auto">{{ status_values[loop.index0] }}</strong></li>
@@ -267,8 +267,8 @@
                 datasets: [{
                     label: 'Revenue',
                     data: monthlyRevenue,
-                    backgroundColor: '#4338CA',
-                    hoverBackgroundColor: '#312E81',
+                    backgroundColor: '#1F3864',
+                    hoverBackgroundColor: '#0F1F3D',
                     borderRadius: 6,
                     maxBarThickness: 34
                 }]
@@ -317,7 +317,7 @@
                 labels: statusLabels,
                 datasets: [{
                     data: statusValues,
-                    backgroundColor: ['#F59E0B', '#3B82F6', '#4338CA', '#15803D', '#DC2626'],
+                    backgroundColor: ['#7A2E3A', '#4A6FA5', '#1F3864', '#2D5A3D', '#9B2C2C'],
                     borderWidth: 2,
                     borderColor: '#FFFFFF'
                 }]

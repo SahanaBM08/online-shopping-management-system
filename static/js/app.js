@@ -139,7 +139,7 @@
       var origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
       runVenomTransition(origin, toDark, function () {
         document.documentElement.setAttribute('data-theme', toDark ? 'dark' : 'light');
-        try { localStorage.setItem('shopsphere-theme', toDark ? 'dark' : 'light'); } catch (e) {}
+        try { localStorage.setItem('sanacart-theme', toDark ? 'dark' : 'light'); } catch (e) {}
         syncThemeIcon();
         btn.dataset.busy = '0';
       });
